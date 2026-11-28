@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f6fb" />
+  <title>Saathi | साथी</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-tab="talk">
+  <div id="jsWarning" class="js-warning">
+    This viewer is not running the app, so buttons will not respond. Please open this file in Google Chrome.<br />
+    यह व्यू ऐप नहीं चला रहा, इसलिए बटन काम नहीं करेंगे। कृपया इसे Google Chrome में खोलें।
+  </div>
+
+  <!-- ===== Onboarding: S1 to S5 ===== -->
+  <div id="onboard" class="overlay onboard" hidden>
+    <div class="ob-card">
+      <!-- S1 Welcome -->
+      <section class="ob-step" data-step="welcome">
+        <div class="mark-slot mark-xl" data-mark="idle"></div>
+        <h2 class="ob-title">नमस्ते, मैं Saathi हूँ<span class="en-sub">Hello, I'm Saathi</span></h2>
+        <p class="ob-india">भारत के लिए बना, आपकी अपनी भाषा में<span class="muted-en">Made for India, in your own language</span></p>
+        <p class="ob-text">मैं डॉक्टर नहीं हूँ, पर आप यहाँ कुछ भी कह सकते हैं।<br /><span class="muted-en">I'm not a doctor, but you can share anything here.</span></p>
+        <div class="ob-actions">
+          <button class="primary-btn" type="button" data-lang-choice="hi">हिन्दी में शुरू करें</button>
+          <button class="secondary-btn" type="button" data-lang-choice="en">Start in English</button>
+        </div>
+      </section>
+
+      <!-- S2 Consent -->
+      <section class="ob-step" data-step="consent" hidden>
+        <div class="mark-slot mark-lg" data-mark="idle"></div>
+        <h2 class="ob-title" data-i18n="consentTitle"></h2>
+        <ul class="promise-list">
+          <li><span class="dot"></span><span data-i18n="consent1"></span></li>
+          <li><span class="dot"></span><span data-i18n="consent2"></span></li>
+          <li><span class="dot"></span><span data-i18n="consent3"></span></li>
+          <li><span class="dot"></span><span data-i18n="consent4"></span></li>
+        </ul>
+        <p class="safety-note" data-i18n="consentSafety"></p>
+        <div class="ob-actions">
+          <button id="consentYes" class="primary-btn" type="button" data-i18n="continue"></button>
+        </div>
+      </section>
+
+      <!-- S3 About you -->
+      <section class="ob-step" data-step="about" hidden>
+        <h2 class="ob-title" data-i18n="aboutTitle"></h2>
+        <label class="field-label" for="nameInput" data-i18n="nameLabel"></label>
+        <input id="nameInput" class="text-field" type="text" maxlength="40" autocomplete="given-name" />
+        <p class="field-label" data-i18n="ageLabel"></p>
+        <div id="ageChips" class="chips chips-wrap left"></div>
+        <p class="field-label" data-i18n="genderLabel"></p>
+        <div id="genderChips" class="chips chips-wrap left"></div>
+        <label class="toggle-row">
+          <input id="rememberToggle" type="checkbox" checked />
+          <span><b data-i18n="rememberTitle"></b><br /><small data-i18n="rememberSub"></small></span>
+        </label>
+        <p id="aboutError" class="field-error" hidden></p>
+        <div class="ob-actions">
+          <button id="aboutConfirm" class="primary-btn" type="button" data-i18n="confirm"></button>
+        </div>
+      </section>
+
+      <!-- Under 18 exit -->
+      <section class="ob-step" data-step="under18" hidden>
+        <div class="mark-slot mark-lg" data-mark="idle"></div>
+        <h2 class="ob-title" data-i18n="u18Title"></h2>
+        <p class="ob-text" data-i18n="u18Text"></p>
+        <div class="help-card">
+          <p><b data-i18n="teleManas"></b></p>
+          <a class="call-big" href="tel:14416">14416</a>
+          <p class="muted" data-i18n="u18Also"></p>
+        </div>
+      </section>
+
+      <!-- S4 Topic -->
+      <section class="ob-step" data-step="topic" hidden>
+        <div class="mark-slot mark-lg" data-mark="idle"></div>
+        <h2 class="ob-title" data-i18n="topicTitle"></h2>
+        <p class="ob-text" data-i18n="topicMulti"></p>
+        <div id="topicChips" class="chips chips-wrap"></div>
+        <p class="field-label" data-i18n="companionLabel"></p>
+        <div class="seg seg-topic" role="group">
+          <button type="button" class="seg-btn" data-pg="f" data-i18n="voiceFemale"></button>
+          <button type="button" class="seg-btn" data-pg="m" data-i18n="voiceMale"></button>
+        </div>
+        <p id="topicError" class="field-error" hidden></p>
+        <div class="ob-actions">
+          <button id="topicContinue" class="primary-btn" type="button" data-i18n="continue"></button>
+        </div>
+      </section>
+
+      <!-- S5 Persona -->
+      <section class="ob-step" data-step="persona" hidden>
+        <h2 class="ob-title" data-i18n="personaTitle"></h2>
+        <div class="seg" role="group">
+          <button type="button" class="seg-btn" data-pg="f" data-i18n="voiceFemale"></button>
+          <button type="button" class="seg-btn" data-pg="m" data-i18n="voiceMale"></button>
+        </div>
+        <div id="personaList" class="persona-list"></div>
+        <button id="personaMore" class="link-btn" type="button" data-i18n="seeAll"></button>
+      </section>
+
+      <div class="ob-foot" data-i18n="banner"></div>
+    </div>
+  </div>
+
+  <!-- ===== App ===== -->
+  <header class="topbar">
+    <button id="personaBtn" class="brand" type="button" aria-label="Change companion">
+      <div id="headerMark" class="mark-slot mark-sm" data-mark="idle"></div>
+      <div class="brand-text">
+        <h1 id="personaName">Saathi</h1>
+        <p class="tagline" data-i18n="aiCompanion"></p>
+      </div>
+    </button>
+    <div class="controls">
+      <button id="voiceToggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Voice"></button>
+      <button id="langToggle" class="chip-btn" type="button"></button>
+      <button id="urgentBtn" class="urgent-btn" type="button" data-i18n="urgent"></button>
+    </div>
+  </header>
+  <div class="banner" data-i18n="banner"></div>
+  <div id="notice" class="notice" hidden></div>
+
+  <main class="layout">
+    <section class="panel talk-panel" aria-label="Talk">
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <div id="recordBar" class="record-bar" hidden>
+        <div class="rec-top">
+          <span class="rec-dot"></span>
+          <span id="recLabel" data-i18n="listening"></span>
+          <span id="recTimer" class="rec-timer">0:00</span>
+        </div>
+        <div id="levelBars" class="level-bars" aria-hidden="true"></div>
+        <p id="recLive" class="rec-live"></p>
+        <p id="recHint" class="rec-hint"></p>
+      </div>
+
+      <div id="typeRow" class="type-row" hidden>
+        <button id="backToMic" class="icon-btn" type="button" aria-label="Back to voice">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+        <form id="typeForm" class="type-form" autocomplete="off">
+          <input id="input" type="text" maxlength="1000" />
+          <button id="sendBtn" class="send" type="submit" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <div id="micDock" class="mic-dock">
+        <button id="typeBtn" class="icon-btn" type="button" aria-label="Type instead">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
+        </button>
+        <div class="mic-wrap">
+          <button id="holdMic" class="hold-mic" type="button" aria-label="Hold to talk">
+            <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          </button>
+          <p id="micHint" class="mic-hint" data-i18n="holdToTalk"></p>
+        </div>
+        <button id="newChatBtn" class="icon-btn" type="button" aria-label="New conversation">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 4V1L8 5l4 4V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="panel steps-panel" aria-label="Small steps">
+      <div class="hw-head">
+        <div>
+          <h2 data-i18n="stepsTitle"></h2>
+          <p class="muted" data-i18n="stepsSub"></p>
+        </div>
+        <p id="streak" class="streak"></p>
+      </div>
+      <div id="celebrate" class="celebrate" hidden>
+        <div id="celebrateMark" class="mark-slot mark-md" data-mark="calm"></div>
+        <p id="celebrateText"></p>
+      </div>
+      <ul id="stepsList" class="homework-list"></ul>
+      <div id="stepsEmpty" class="empty">
+        <div class="mark-slot mark-md" data-mark="idle"></div>
+        <p class="muted" data-i18n="stepsEmpty"></p>
+      </div>
+      <div class="settings">
+        <button id="deleteData" class="link-btn danger" type="button" data-i18n="deleteData"></button>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button class="tab" type="button" data-tab-btn="talk">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+      <span data-i18n="tabTalk"></span>
+    </button>
+    <button class="tab" type="button" data-tab-btn="steps">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+      <span data-i18n="tabSteps"></span>
+      <b id="stepsBadge" class="badge" hidden></b>
+    </button>
+  </nav>
+
+  <!-- ===== Urgent help (full screen) ===== -->
+  <div id="urgent" class="overlay urgent" hidden>
+    <div class="urgent-card">
+      <h2 data-i18n="urgentTitle"></h2>
+      <p data-i18n="urgentText"></p>
+      <a class="call-big" href="tel:14416"><span data-i18n="teleManas"></span><b>14416</b></a>
+      <p class="muted">1-800-891-4416</p>
+      <a class="call-big red" href="tel:112"><span data-i18n="emergency"></span><b>112</b></a>
+      <p class="trust" data-i18n="trustSomeone"></p>
+      <button id="urgentClose" class="secondary-btn" type="button" data-i18n="urgentBack"></button>
+    </div>
+  </div>
+
+  <!-- ===== Exercise runner (S12) ===== -->
+  <div id="runner" class="overlay runner" hidden>
+    <div class="runner-card">
+      <button id="runnerClose" class="link-btn runner-close" type="button" data-i18n="close"></button>
+      <p id="runnerKicker" class="muted"></p>
+      <h2 id="runnerTitle"></h2>
+      <p id="runnerWhy" class="runner-why"></p>
+      <div id="runnerBody" class="runner-body"></div>
+      <div class="runner-actions">
+        <button id="runnerNext" class="primary-btn" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/engine-data.js"></script>
+  <script src="/engine.js"></script>
+  <script src="/recorder.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

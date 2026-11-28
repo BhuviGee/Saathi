@@ -1,0 +1,22 @@
+services:
+  saathi:
+    build: .
+    container_name: saathi
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional. Leave empty and the app still runs with built in replies.
+      # To enable AI, create a .env file next to this one (see .env.example).
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-latest}
+      # Optional. Wispr Flow speech to text. Without it, the browser's own speech recognition is used.
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      # Optional. Natural speaking voice. Sarvam is used if both are set.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

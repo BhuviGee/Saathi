@@ -1,0 +1,10 @@
+{
+  "name": "Saathi साथी",
+  "short_name": "Saathi",
+  "description": "A Hindi first, voice first AI companion. Not a doctor.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f6fb",
+  "theme_color": "#7466d9",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
