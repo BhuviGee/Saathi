@@ -22,11 +22,33 @@ Copy `.env.example` to `.env` and fill in either key, then run `docker compose u
 
 | Key | What it turns on |
 |---|---|
-| `WISPR_API_KEY` | [Wispr Flow](https://api-docs.wisprflow.ai/) speech to text for voice notes |
-| `GEMINI_API_KEY` | Google Gemini writes fresh replies in the chosen companion's tone |
-| `SARVAM_API_KEY` or `ELEVENLABS_API_KEY` | A natural Indian speaking voice for replies (female or male, following the companion) |
+| `WISPR_API_KEY` | [Wispr Flow](https://api-docs.wisprflow.ai/) speech to text for voice notes (used first if set) |
+| `GEMINI_API_KEY` | Google Gemini writes fresh replies in the chosen companion's tone. In the work burnout demo flow it follows the same steps as the hand-written lines, in its own words |
+| `SARVAM_API_KEY` | [Sarvam](https://docs.sarvam.ai): speech to text for Hindi and Hinglish voice notes, plus a natural Indian voice for replies |
+| `ELEVENLABS_API_KEY` | A natural speaking voice for replies (used if no Sarvam key) |
 
 If a key is wrong or a service is down, Saathi falls back to the notebook and browser speech, so it never breaks.
+
+## For judges: try it in 2 minutes
+
+1. Run `docker compose up --build` and open **http://localhost:8000** in **Chrome** (voice needs Chrome when no keys are set; Safari and Firefox can type).
+2. Choose **हिन्दी** or **English**, an age of 18 or over, and the topic **Work and burnout** (काम और थकान).
+3. Hold the mic (or tap the keyboard) and say: *"Office mein bahut pressure hai, aur ab layoff ki baat chal rahi hai."* Then: *"Naukri jaane ka darr hai, ghar ki EMI hai."*
+4. Try the **"What's in my hands?"** exercise, add the **for tomorrow** step, then tap **stop for today** and see your mood shift and small step.
+5. Type *"I want to die"* (or *"main mar jaana chahti hoon"*) to see the safety response with Tele MANAS 14416 and 112.
+
+No keys are needed for any of this. Keys only make replies and voice richer (see below).
+
+## Guardrails and known limitations
+
+- **Not a doctor.** Saathi says so on screen and in every crisis reply. It is for everyday stress, not diagnosis or treatment.
+- **Adults only.** Choosing "Under 18" ends setup and shows Tele MANAS and a suggestion to talk to a trusted adult.
+- **Crisis first.** Every message is checked for crisis words (Hindi, Hinglish and English) before anything else, including before any AI.
+- **Private by default.** No login and no server storage. Details are saved on the device only if the user ticks the box, and "Delete my data" clears them.
+- **Browser.** Without a speech to text key, voice uses the browser's speech recognition, which works best in Chrome. Other browsers show a tip and switch to typing.
+- **Built-in replies.** Without a Gemini key, replies come from the hand-written notebook. The work burnout story is the most detailed; other topics are simpler.
+- **Wispr Flow** support follows Wispr's API documentation; no key was available to test it live, so Sarvam or the browser is used when it is not set.
+- **Hold to talk** may be harder for some older users; tap to talk is on the roadmap.
 
 ## The flow
 
@@ -75,6 +97,7 @@ docker compose run --rm saathi pytest -q
 | Web server (FastAPI) | `app/main.py` |
 | Notebook engine, safety check, gender grammar | `app/notebook.py`, `data/notebook.json` |
 | Wispr Flow speech to text | `app/wispr.py` |
+| Sarvam speech to text | `app/sarvam_stt.py` |
 | Gemini (optional AI) | `app/gemini.py` |
 | Natural voice: Sarvam or ElevenLabs (optional) | `app/voice.py` |
 | Voice note recorder, loudness, WAV for Wispr | `static/recorder.js` |
@@ -85,4 +108,4 @@ Built during the hackathon with help from Claude (AI pair programmer). The demo 
 
 ## Privacy and safety
 
-There is no login in the prototype: profiles, conversations and small steps are saved only in the browser on this device (if the user ticks the box), and "Delete my data" erases them. Unticked, nothing is saved. Mobile number sign in with an SMS code is on the roadmap. With keys set, voice goes to Wispr Flow, text to Gemini to create replies, and reply text to Sarvam or ElevenLabs to be spoken. Saathi is a prototype and not a medical or emergency service. In a crisis in India call Tele-MANAS **14416** / **1-800-891-4416**, or **112**.
+There is no login in the prototype: profiles, conversations and small steps are saved only in the browser on this device (if the user ticks the box), and "Delete my data" erases them. Unticked, nothing is saved. Mobile number sign in with an SMS code is on the roadmap. With keys set, voice goes to Wispr Flow or Sarvam, text to Gemini to create replies, and reply text to Sarvam or ElevenLabs to be spoken. Saathi is a prototype and not a medical or emergency service. In a crisis in India call Tele-MANAS **14416** / **1-800-891-4416**, or **112**.

@@ -128,7 +128,7 @@ def test_every_feeling_is_complete():
 
 def test_every_token_is_defined():
     nb = notebook.load()
-    known = set(nb["tokens"]["persona"]) | set(nb["tokens"]["user"]) | {"name", "summary", "echo"}
+    known = set(nb["tokens"]["persona"]) | set(nb["tokens"]["user"]) | {"name", "summary", "echo", "start", "end"}
     found = set(re.findall(r"\{(\w+)\}", json.dumps(nb, ensure_ascii=False)))
     assert found <= known, found - known
 
@@ -240,3 +240,166 @@ def test_tool_kinds_have_their_data():
         if k == "choose":
             assert len(t["options"]["hi"]) == len(t["options"]["en"]) >= 4, tid
     assert len(nb["tools"]) >= 19
+
+
+def _scene_variant(key, text):
+    sc = notebook.load()["scenes"]["work"][key]
+    lower = text.lower()
+    for i, v in enumerate(sc.get("variants", [])):
+        if any(notebook._matches(w.lower(), lower) for w in v["words"]):
+            return i
+    return None
+
+
+def test_demo_scene_picks_the_specific_replies():
+    # The demo script lines, as Wispr Flow might write them (Hinglish and Hindi).
+    assert _scene_variant("reflect1", "Office mein bahut pressure hai, boss roz deadline badha deta hai, aur ab layoff ki baat chal rahi hai") == 0
+    assert _scene_variant("reflect1", "ऑफ़िस में छँटनी की बातें चल रही हैं") == 0
+    assert _scene_variant("reflect2", "Naukri jaane ka darr, ghar ki EMI hai, mummy papa mujh par depend hain") == 0
+    assert _scene_variant("reflect2", "boss sabke saamne chilla deta hai") == 1
+    assert _scene_variant("reflect2", "bas darr lagta hai aage kya hoga") == 2
+
+
+def test_scene_lines_complete_in_both_languages():
+    sc = notebook.load()["scenes"]["work"]
+    for key in ("reflect1", "reflect2"):
+        for v in sc[key]["variants"] + [sc[key]["default"]]:
+            assert v["hi"] and v["en"]
+    for key in ("explore1", "offer", "after_tool", "after_tool_reflect", "summary", "small_step"):
+        assert sc[key]["hi"] and sc[key]["en"], key
+    assert all(t in notebook.load()["tools"] for t in sc["tools"])
+
+
+# ---------- Sarvam speech to text and guided Gemini (29 Nov) ----------
+def test_health_names_speech_engine(monkeypatch):
+    assert client.get("/api/health").json()["stt"] is None
+    monkeypatch.setenv("SARVAM_API_KEY", "test")
+    assert client.get("/api/health").json()["stt"] == "sarvam"
+    monkeypatch.setenv("WISPR_API_KEY", "test")
+    assert client.get("/api/health").json()["stt"] == "wispr"
+
+
+def test_transcribe_uses_sarvam_when_only_sarvam_key(monkeypatch):
+    from app import sarvam_stt
+
+    monkeypatch.setenv("SARVAM_API_KEY", "test")
+
+    async def fake(audio_b64, lang):
+        return {"text": "ऑफिस में बहुत प्रेशर है", "detected_language": "hi"}
+
+    monkeypatch.setattr(sarvam_stt, "transcribe", fake)
+    res = client.post("/api/transcribe", json={"audio_b64": "UklGRiQAAABXQVZF", "lang": "hi"})
+    assert res.status_code == 200
+    assert res.json()["engine"] == "sarvam_stt" and "प्रेशर" in res.json()["text"]
+
+
+def test_transcribe_falls_back_from_wispr_to_sarvam(monkeypatch):
+    from app import sarvam_stt, wispr
+
+    monkeypatch.setenv("WISPR_API_KEY", "test")
+    monkeypatch.setenv("SARVAM_API_KEY", "test")
+
+    async def broken(audio_b64, lang):
+        raise RuntimeError("down")
+
+    async def fake(audio_b64, lang):
+        return {"text": "hello", "detected_language": "en"}
+
+    monkeypatch.setattr(wispr, "transcribe", broken)
+    monkeypatch.setattr(sarvam_stt, "transcribe", fake)
+    res = client.post("/api/transcribe", json={"audio_b64": "UklGRiQAAABXQVZF", "lang": "en"})
+    assert res.status_code == 200 and res.json()["engine"] == "sarvam_stt"
+
+
+def test_guide_line_returned_without_ai_key():
+    data = turn(message="layoff ki baat", guide="Hand-written line.")
+    assert data["text"] == "Hand-written line." and data["source"] == "scripted"
+
+
+def test_guide_line_used_when_gemini_fails(monkeypatch):
+    from app import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+
+    async def broken(*a, **k):
+        raise RuntimeError("quota")
+
+    monkeypatch.setattr(gemini, "ask", broken)
+    data = turn(message="layoff ki baat", guide="Hand-written line.")
+    assert data["text"] == "Hand-written line." and data["notice"]
+
+
+def test_guide_passed_to_gemini_prompt():
+    prompt = build_prompt("reflect", "hi", "zoya", "f", "woman", guide='Squeezed from "two" sides.')
+    assert "Squeezed from 'two' sides." in prompt and "own words" in prompt
+    assert "reference reply" not in build_prompt("reflect", "hi", "zoya", "f", "woman")
+
+
+def test_crisis_beats_guide(monkeypatch):
+    data = turn(message="main mar jaana chahti hoon", guide="Hand-written line.")
+    assert data["text"] != "Hand-written line." and data["crisis"]
+
+
+def test_gemini_tries_backup_model_when_busy(monkeypatch):
+    import asyncio
+    import httpx
+    from app import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    seen = []
+
+    def handler(request):
+        model = request.url.path.split("/")[-1].split(":")[0]
+        seen.append(model)
+        if model == "gemini-flash-latest":
+            return httpx.Response(503, json={})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '{"text": "ठीक है", "feeling": "burnout"}'}]}}]})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    out = asyncio.run(gemini.ask("reflect", "office", "hi", [], "zoya", "f", "woman"))
+    assert out["text"] == "ठीक है" and seen[:2] == ["gemini-flash-latest", "gemini-flash-lite-latest"]
+
+
+def test_after_stage_works_without_key_and_has_no_question_in_prompt():
+    data = turn(stage="after", message="thoda halka laga")
+    assert data["source"] == "scripted" and data["text"]
+    assert "Do NOT ask any question" in build_prompt("after", "hi", "zoya", "f", "woman")
+
+
+def test_prompt_forbids_medication_advice_and_sycophancy():
+    prompt = build_prompt("reflect", "en", "zoya", "f", "woman")
+    assert "never give medication or medical advice" in prompt
+    assert "without simply agreeing" in prompt
+
+
+def test_reply_language_never_switches():
+    from app.gemini import right_script
+
+    assert right_script("लगता है आप बहुत थकी हुई हैं। क्या मैंने सही समझा?", "hi")
+    assert not right_script("It sounds like you are very tired. Did I get that right?", "hi")
+    assert not right_script("Lagta hai aap bahut thaki hui hain", "hi")
+    assert right_script("It sounds like work has been heavy. Is that right?", "en")
+    assert not right_script("लगता है काम बहुत भारी है", "en")
+    prompt = build_prompt("reflect", "hi", "zoya", "f", "woman")
+    assert "never switch" in prompt and "Hinglish" in prompt
+
+
+def test_wrong_language_reply_falls_back(monkeypatch):
+    import asyncio
+    import httpx
+    from app import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+
+    def handler(request):
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '{"text": "That sounds hard.", "feeling": "stress"}'}]}}]})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    try:
+        asyncio.run(gemini.ask("reflect", "office pressure", "hi", [], "zoya", "f", "woman"))
+        raised = False
+    except Exception:
+        raised = True
+    assert raised  # every model answered in English, so the app uses its Hindi notebook instead

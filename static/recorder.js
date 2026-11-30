@@ -8,6 +8,7 @@
 (() => {
   "use strict";
 
+  let sharedStream = null; // one mic stream reused for the whole visit
   const SILENCE_DB = -50; // frames quieter than this count as silence
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -85,9 +86,15 @@
     }
 
     async start() {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
+      // Ask for the mic once per page and keep it, so the browser does not
+      // ask permission again on every press (it always asks on file:// pages).
+      const live = sharedStream && sharedStream.getAudioTracks().some((t) => t.readyState === "live");
+      if (!live) {
+        sharedStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+      }
+      this.stream = sharedStream;
       const Ctx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new Ctx();
       this.source = this.ctx.createMediaStreamSource(this.stream);
@@ -152,8 +159,7 @@
         this.proc && this.proc.disconnect();
         this.source && this.source.disconnect();
       } catch (_) {}
-      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
-      const rate = this.ctx ? this.ctx.sampleRate : 48000;
+            const rate = this.ctx ? this.ctx.sampleRate : 48000;
       if (this.ctx) this.ctx.close().catch(() => {});
       return this.analyse(rate);
     }
@@ -166,8 +172,7 @@
         this.proc && this.proc.disconnect();
         this.source && this.source.disconnect();
       } catch (_) {}
-      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
-      if (this.ctx) this.ctx.close().catch(() => {});
+            if (this.ctx) this.ctx.close().catch(() => {});
     }
 
     analyse(rate) {

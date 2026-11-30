@@ -66,6 +66,8 @@
     if (t.say_steps) out.say_steps = t.say_steps;
     if (t.examples) out.examples = t.examples[lang].map(f);
     if (t.options) out.options = t.options[lang].map(f);
+    if (t.items) out.items = t.items[lang].map(f);
+    if (t.labels) out.labels = t.labels[lang];
     return out;
   }
 
@@ -125,6 +127,26 @@
     return fill(block(feeling).small_step[lang2(lang)], "f", userGender);
   }
 
+  // ---------- Demo scenes: hand-written flows for one story ----------
+  function sceneFor(text, topic) {
+    const lower = (text || "").toLowerCase();
+    for (const [id, sc] of Object.entries(NB.scenes || {})) {
+      if (sc.topics.includes(topic) || sc.trigger.some((w) => matches(w.toLowerCase(), lower))) return id;
+    }
+    return null;
+  }
+
+  function sceneLine(id, key, text, lang, personaGender, userGender) {
+    lang = lang2(lang);
+    const obj = NB.scenes[id][key];
+    const lower = (text || "").toLowerCase();
+    let pickObj = obj;
+    if (obj.variants) {
+      pickObj = obj.variants.find((v) => v.words.some((w) => matches(w.toLowerCase(), lower))) || obj.default;
+    }
+    return { text: fill(pickObj[lang], personaGender, userGender, { echo: echoOf(text) }), raw: pickObj[lang], crisis: null, source: "scene" };
+  }
+
   // First reply after an exercise: acknowledge what they noticed, without assuming it was good or bad.
   function afterToolReflect(message, lang, personaGender, userGender, used) {
     lang = lang2(lang);
@@ -133,5 +155,7 @@
   }
 
   window.SaathiEngine = {
-    afterToolReflect, fill, crisisLevel, detectFeelings, toolsFor, tool, turn, line, smallStep, NB };
+    afterToolReflect,
+    sceneFor,
+    sceneLine, fill, crisisLevel, detectFeelings, toolsFor, tool, turn, line, smallStep, NB };
 })();

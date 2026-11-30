@@ -2,7 +2,7 @@
 // Flow (from the handoff): S1 welcome, S2 consent, S3 about you, S4 topic,
 // S5 persona, then the talk loop: S6 check in, S7 record, S8 transcript,
 // S9 reflect ("Did I get that right?"), S10 explore, S11 offer, S12 support
-// (two tools, pick one), S13 close (summary + mood 1 to 5 + small step).
+// (two tools, pick one), S13 close (summary + feelings strip + small step).
 // Every screen shows the "AI companion, not a doctor" banner and Urgent Help.
 
 (() => {
@@ -66,6 +66,7 @@
       noisy: "यहाँ शोर है। डिवाइस पास लाकर फिर से कोशिश करें।",
       notHeard: "मैं ठीक से सुन नहीं {paya}। फिर से बोलिए, या लिखकर बताइए।",
       silence: "कोई बात नहीं, मैं यहीं हूँ। जब मन करे तब बोलिए।",
+      micQuiet: "मुझे आवाज़ सुनाई नहीं दी। माइक की अनुमति दी है? चाहें तो लिखकर भी बता सकते हैं।",
       breatheTogether: "साथ में साँस लें",
       typeEasier: "शायद अभी लिखना आसान रहे। नीचे लिखिए।",
       retry: "फिर से बोलें",
@@ -84,6 +85,8 @@
       keepTalking: "और बात करें",
       stopToday: "आज के लिए इतना",
       anotherExercise: "एक और अभ्यास",
+      addWorry: "अपनी कोई और चिंता जोड़ें",
+      add: "जोड़ें",
       changeCompanion: "दूसरा साथी चुनें",
       yourCompanion: "आपका साथी",
       holdToDictate: "दबाकर बोलें",
@@ -109,6 +112,9 @@
       round: (a, b) => `चक्र ${a} / ${b}`,
       writeHere: "यहाँ लिखें या बोलकर लिखें (सिर्फ़ इस डिवाइस पर रहेगा)",
       exercise: "अभ्यास",
+      rightNow: "अभी करें",
+      forTomorrow: "कल के लिए",
+      tomorrowTitle: "कल का एक छोटा कदम",
       why: "यह क्यों मदद करता है:",
       addStep: "कल के लिए जोड़ें",
       added: "जोड़ दिया ✓",
@@ -136,8 +142,11 @@
       safeNo: "नहीं",
       safeUnsure: "पता नहीं",
       moods: ["बहुत बुरा", "ठीक नहीं", "ठीक ठाक", "अच्छा", "बहुत अच्छा"],
-      demoMode: "डेमो मोड: AI या Wispr Flow की key सेट नहीं है, इसलिए Saathi बने बनाए जवाब और ब्राउज़र की आवाज़ पहचान इस्तेमाल कर रही है।",
+      feelOk: "यही सही है",
+      feelHint: "सरकाकर या छूकर चुनें",
+      demoMode: "डेमो मोड: AI key सेट नहीं है, इसलिए Saathi बने बनाए जवाब इस्तेमाल कर रही है।",
       previewMic: "इस प्रीव्यू में माइक नहीं चलता। लिखकर बात करें, या ऐप को Chrome में खोलें।",
+      chromeTip: "इस ब्राउज़र में आवाज़ पहचान नहीं चलती। Chrome में खोलें, या यहाँ लिखकर बात करें।",
       langBtn: "English",
       sessionSaved: "बातचीत सेव हो गई",
       ages: [["u18", "18 से कम"], ["18-24", "18 से 24"], ["25-34", "25 से 34"], ["35-49", "35 से 49"], ["50+", "50+"]],
@@ -192,6 +201,7 @@
       noisy: "It's noisy. Bring the device closer and try again.",
       notHeard: "I couldn't quite hear that. Try again, or type it.",
       silence: "That's okay, I'm right here. Speak whenever you're ready.",
+      micQuiet: "I couldn't hear anything. Is the microphone allowed? You can also type if that's easier.",
       breatheTogether: "Breathe together",
       typeEasier: "Typing might be easier right now. Type below.",
       retry: "Try again",
@@ -210,6 +220,8 @@
       keepTalking: "Keep talking",
       stopToday: "Stop here for today",
       anotherExercise: "Another exercise",
+      addWorry: "Add another worry of your own",
+      add: "Add",
       changeCompanion: "Choose another companion",
       yourCompanion: "Your companion",
       holdToDictate: "Hold to speak",
@@ -235,6 +247,9 @@
       round: (a, b) => `Round ${a} / ${b}`,
       writeHere: "Type or dictate here (stays on this device)",
       exercise: "Exercise",
+      rightNow: "Right now",
+      forTomorrow: "For tomorrow",
+      tomorrowTitle: "One small step for tomorrow",
       why: "Why this helps:",
       addStep: "Add for tomorrow",
       added: "Added ✓",
@@ -262,8 +277,11 @@
       safeNo: "No",
       safeUnsure: "Not sure",
       moods: ["Very bad", "Not good", "Okay", "Good", "Very good"],
-      demoMode: "Demo mode: no AI or Wispr Flow key is set, so Saathi is using built in replies and the browser's speech recognition.",
+      feelOk: "That's the one",
+      feelHint: "Swipe or tap to choose",
+      demoMode: "Demo mode: no AI key is set, so Saathi is using its built in replies.",
       previewMic: "The mic doesn't work in this preview. Type instead, or open the app in Chrome.",
+      chromeTip: "This browser can't understand voice. Open Saathi in Chrome, or type here.",
       langBtn: "हिन्दी",
       sessionSaved: "Conversation saved",
       ages: [["u18", "Under 18"], ["18-24", "18 to 24"], ["25-34", "25 to 34"], ["35-49", "35 to 49"], ["50+", "50+"]],
@@ -419,7 +437,16 @@
   // Speaking (browser text to speech; text is always shown too)
   // =====================================================================
   let currentAudio = null;
+  // Saathi's lines are spoken one after another, never on top of each other.
+  // A new user action (speaking, typing, muting) clears the queue.
+  const speechQueue = [];
+  let speaking = false;
+  let speechRun = 0;
+
   function stopSpeaking() {
+    speechQueue.length = 0;
+    speaking = false;
+    speechRun += 1;
     if (currentAudio) {
       try {
         currentAudio.pause();
@@ -429,8 +456,8 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
-  function browserSpeak(text, gender) {
-    if (!("speechSynthesis" in window)) return;
+  function browserSpeak(text, gender, done) {
+    if (!("speechSynthesis" in window)) return done();
     try {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = state.lang === "hi" ? "hi-IN" : "en-IN";
@@ -439,36 +466,66 @@
       if (match) u.voice = match;
       u.rate = 0.95;
       u.pitch = gender === "f" ? 1.1 : 0.8;
+      u.onend = done;
+      u.onerror = done;
       window.speechSynthesis.speak(u);
     } catch (_) {
-      /* audio failed: the text is still on screen */
+      done(); /* audio failed: the text is still on screen */
     }
   }
 
-  async function speak(text, gender) {
+  function speak(text, gender) {
     if (!state.voice || !text) return;
-    gender = gender || pg();
-    stopSpeaking();
+    speechQueue.push([text, gender || pg()]);
+    if (!speaking) playNext();
+  }
+
+  async function playNext() {
+    const item = speechQueue.shift();
+    if (!item) {
+      speaking = false;
+      return;
+    }
+    speaking = true;
+    const run = speechRun;
+    const [text, gender] = item;
+    let finished = false;
+    const done = () => {
+      if (finished || run !== speechRun) return;
+      finished = true;
+      setTimeout(playNext, 250);
+    };
     // Natural voice (Sarvam or ElevenLabs) when a key is set on the server.
-    if (state.health.voice && !window.SAATHI_DEMO) {
+    if (state.health.voice && !window.SAATHI_DEMO && !state.voiceBroken) {
       try {
         const res = await fetch("/api/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: text.slice(0, 2500), lang: state.lang, gender }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const url = URL.createObjectURL(await res.blob());
+        if (!res.ok) {
+          // Out of credits or a bad key will not fix itself: stop asking for this visit.
+          if (res.status === 502 || res.status === 503) state.voiceBroken = true;
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const blob = await res.blob();
+        if (run !== speechRun) return; // stopped while loading
+        const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
-        audio.onended = () => URL.revokeObjectURL(url);
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          done();
+        };
+        audio.onerror = done;
         currentAudio = audio;
         await audio.play();
         return;
       } catch (err) {
         console.warn("Natural voice failed, using the browser voice", err);
+        if (run !== speechRun) return;
       }
     }
-    browserSpeak(text, gender);
+    browserSpeak(text, gender, done);
   }
 
   // =====================================================================
@@ -505,8 +562,10 @@
     const box = el("div", "actions");
     buttons.forEach(([label, fn, cls]) => {
       box.appendChild(
-        button(label, cls || "chip", () => {
+        button(label, cls || "chip", (ev) => {
           box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+          // Show which one was picked: it fills with colour, the others fade.
+          if (ev && ev.currentTarget) ev.currentTarget.classList.add("chosen");
           fn();
         })
       );
@@ -559,53 +618,96 @@
     };
   }
 
-  function moodPicker(onPick) {
+  // Feelings strip: swipe or tap a feeling, the sound wave follows it,
+  // then confirm. Used at the start and the end of a talk so they match.
+  function feelingStrip(onPick, startAt = 3) {
     const row = el("div", "row-actions");
-    const box = el("div", "moods");
-    t("moods").forEach((label, i) => {
-      const b = el("button", "mood-btn");
-      b.type = "button";
-      b.innerHTML = faceSVG(i + 1);
-      b.appendChild(el("span", null, label));
-      b.setAttribute("aria-label", label);
-      b.addEventListener("click", () => {
-        box.querySelectorAll("button").forEach((x) => {
-          x.disabled = true;
-          x.classList.toggle("picked", x === b);
-        });
-        onPick(i + 1);
-      });
-      box.appendChild(b);
-    });
-    row.appendChild(box);
-    msgs().appendChild(row);
-    scrollDown();
-  }
-
-  function numberPicker(onPick) {
-    const row = el("div", "row-actions");
-    const box = el("div", "scale");
-    for (let i = 1; i <= 5; i++) {
-      const b = button(String(i), "scale-btn", () => {
-        box.querySelectorAll("button").forEach((x) => {
-          x.disabled = true;
-          x.classList.toggle("picked", x === b);
-        });
-        onPick(i);
-      });
-      b.title = t("moods")[i - 1];
-      box.appendChild(b);
+    const box = el("div", "feel-strip");
+    const wave = el("div", "feel-wave");
+    const bars = [];
+    for (let i = 0; i < 29; i++) {
+      const b = el("i");
+      wave.appendChild(b);
+      bars.push(b);
     }
+    const track = el("div", "feel-track");
+    const labels = t("moods");
+    let current = startAt;
+    let locked = false;
+    const pills = labels.map((label, i) => {
+      const b = el("button", "mood-btn feel-pill", label);
+      b.type = "button";
+      b.addEventListener("click", () => select(i + 1, true));
+      track.appendChild(b);
+      return b;
+    });
+    function drawWave(level) {
+      // Calmer feelings = gentler, lower wave; harder feelings = taller, jagged wave.
+      const amp = [1, 0.85, 0.6, 0.45, 0.35][level - 1];
+      bars.forEach((b, i) => {
+        const d = Math.abs(i - 14) / 14;
+        const jag = level <= 2 ? (i % 2 ? 0.55 : 1) : (i % 3 ? 0.85 : 1);
+        const h = Math.max(6, Math.round(54 * amp * (1 - d * d) * jag));
+        b.style.height = h + "px";
+        b.classList.toggle("peak", Math.abs(i - 14) <= 1);
+      });
+    }
+    function select(level, scroll) {
+      if (locked) return;
+      current = level;
+      pills.forEach((p, i) => p.classList.toggle("on", i === level - 1));
+      drawWave(level);
+      if (scroll) pills[level - 1].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    let timer = null;
+    track.addEventListener("scroll", () => {
+      if (locked) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+        let best = 0, dist = Infinity;
+        pills.forEach((p, i) => {
+          const r = p.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - mid);
+          if (d < dist) { dist = d; best = i; }
+        });
+        if (best + 1 !== current) select(best + 1, false);
+      }, 120);
+    });
+    const ok = button(t("feelOk"), "feel-ok", () => {
+      locked = true;
+      pills.forEach((p) => (p.disabled = true));
+      ok.disabled = true;
+      box.classList.add("done");
+      onPick(current);
+    });
+    box.append(wave, track, el("div", "feel-hint", t("feelHint")), ok);
     row.appendChild(box);
     msgs().appendChild(row);
+    select(current, false);
+    requestAnimationFrame(() => pills[current - 1].scrollIntoView({ inline: "center", block: "nearest" }));
     scrollDown();
   }
+  const moodPicker = (onPick) => feelingStrip(onPick, 3);
+  const numberPicker = (onPick) => feelingStrip(onPick, conv && conv.moodStart ? conv.moodStart : 3);
 
   // =====================================================================
   // Getting text for a step: AI or notebook
   // =====================================================================
-  async function getTurn(stage, message) {
+  // One step of the demo flow: the hand-written line, or Gemini's version of it.
+  async function sceneTurn(key, stage, text) {
+    const local = E.sceneLine(conv.scene, key, text, state.lang, pg(), ug());
+    if (!state.health.ai_enabled) {
+      await new Promise((r) => setTimeout(r, 600));
+      return local;
+    }
+    const res = await getTurn(stage, text, local.text);
+    return res && res.text ? res : local;
+  }
+
+  async function getTurn(stage, message, guide) {
     const payload = {
+      guide: guide || null,
       stage,
       message: message || "",
       lang: state.lang,
@@ -657,6 +759,10 @@
       sinceOffer: 0,
       toolsDone: [],
       afterTool: false,
+      scene: null,
+      sceneStep: 0,
+      sceneExplored: false,
+      chosenStep: null,
       history: [],
     };
   }
@@ -702,13 +808,28 @@
     conv.sinceOffer += 1;
     conv.lastUser = text;
     conv.allUser.push(text);
+    // Demo scene: a hand-written flow when the first message matches its story.
+    // With a Gemini key, Gemini follows the same steps in its own words.
+    if (!conv.scene && conv.turns === 1) conv.scene = E.sceneFor(text, conv.topic);
     state.busy = true;
     const typing = typingRow();
     try {
-      const res =
-        conv.afterTool && !state.health.ai_enabled
-          ? (await new Promise((r) => setTimeout(r, 500)), E.afterToolReflect(text, state.lang, pg(), ug(), conv.used))
-          : await getTurn("reflect", text);
+      let res;
+      const pause = () => new Promise((r) => setTimeout(r, 600));
+      const wasAfterTool = conv.afterTool;
+      if (conv.afterTool && conv.scene) {
+        res = await sceneTurn("after_tool_reflect", "after", text);
+      } else if (conv.afterTool && !state.health.ai_enabled) {
+        await pause();
+        res = E.afterToolReflect(text, state.lang, pg(), ug(), conv.used);
+      } else if (conv.afterTool) {
+        res = await getTurn("after", text);
+      } else if (conv.scene && conv.sceneStep < 2) {
+        res = await sceneTurn(conv.sceneStep === 0 ? "reflect1" : "reflect2", "reflect", text);
+        conv.sceneStep += 1;
+      } else {
+        res = await getTurn("reflect", text);
+      }
       typing.remove();
       // Only show server notices when AI is on (e.g. "AI did not respond"); demo mode has its own banner.
       if (res.notice && state.health.ai_enabled) showNotice(res.notice);
@@ -717,6 +838,12 @@
       if (res.feeling && res.feeling !== "general") conv.feeling = res.feeling;
       if (res.raw) conv.used.push(res.raw);
       botRow(res.text);
+      // After an exercise: reflect what they noticed, then always ask how to go on
+      // (keep talking, another exercise, or stop) instead of another yes/no loop.
+      if (wasAfterTool) {
+        conv.afterTool = false;
+        return afterToolOffer();
+      }
       conv.stage = "confirm";
       actionsRow([
         [t("yes"), onYes, "chip"],
@@ -746,7 +873,13 @@
 
   async function explore() {
     const typing = typingRow();
-    const res = await getTurn("explore", conv.lastUser);
+    let res;
+    if (conv.scene && !conv.sceneExplored) {
+      conv.sceneExplored = true;
+      res = await sceneTurn("explore1", "explore", conv.lastUser);
+    } else {
+      res = await getTurn("explore", conv.lastUser);
+    }
     typing.remove();
     // All questions used: move on rather than repeat one.
     if (res.exhausted || !res.text) return offer(true);
@@ -759,7 +892,8 @@
     conv.stage = "offer";
     conv.offers += 1;
     const last = final || conv.offers >= 2;
-    botRow(E.line(last && conv.offers > 1 ? "offer_again" : "offer", state.lang, pg(), ug()));
+    if (conv.scene && conv.offers === 1) botRow(E.sceneLine(conv.scene, "offer", conv.lastUser, state.lang, pg(), ug()).text);
+    else botRow(E.line(last && conv.offers > 1 ? "offer_again" : "offer", state.lang, pg(), ug()));
     const buttons = [[t("tryExercise"), showTools, "chip"]];
     if (last) buttons.push([t("stopToday"), closeSession, "chip ghost"]);
     else
@@ -781,7 +915,7 @@
     botRow(E.line("tool_done", state.lang, pg(), ug()), { mark: "calm" });
     setMark($("headerMark"), "calm", persona().tint);
     setTimeout(() => setMark($("headerMark"), "idle", persona().tint), 5000);
-    botRow(E.line("after_tool", state.lang, pg(), ug()));
+    botRow(conv.scene ? E.sceneLine(conv.scene, "after_tool", "", state.lang, pg(), ug()).text : E.line("after_tool", state.lang, pg(), ug()));
     conv.afterTool = true;
     conv.confirmed = 0;
     conv.sinceOffer = 0;
@@ -809,29 +943,59 @@
 
   function pickTools() {
     const fallback = ["breathing", "self_compassion", "grounding", "gratitude", "making_room", "bhramari"];
-    const ids = E.NB.feelings[conv.feeling] ? E.NB.feelings[conv.feeling].tools : E.NB.general.tools;
+    const ids = conv.scene
+      ? E.NB.scenes[conv.scene].tools
+      : E.NB.feelings[conv.feeling]
+        ? E.NB.feelings[conv.feeling].tools
+        : E.NB.general.tools;
     const pool = [...ids, ...fallback].filter((id, i, arr) => arr.indexOf(id) === i && !conv.toolsDone.includes(id));
     return pool.slice(0, 2).map((id) => E.tool(id, state.lang, pg(), ug()));
   }
 
+  // What to carry into tomorrow: the demo flow's step, or the feeling's small step.
+  function tomorrowStep() {
+    return conv.scene
+      ? E.sceneLine(conv.scene, "small_step", "", state.lang, pg(), ug()).text
+      : E.smallStep(conv.feeling || conv.topic, state.lang, ug());
+  }
+
+  // Two kinds of help: one exercise to do right now, one small task for tomorrow.
   function showTools() {
     conv.stage = "tools";
     botRow(E.line("pick_tool", state.lang, pg(), ug()));
-    const tools = pickTools();
+    const [tool] = pickTools();
     const row = el("div", "tool-cards");
-    tools.forEach((tool) => {
-      const card = el("div", "card tool-card");
-      card.appendChild(el("div", "meta", `${t("exercise")} · ${t("minutes", tool.minutes)}`));
-      card.appendChild(el("h3", null, tool.title));
-      card.appendChild(el("p", null, tool.why));
-      card.appendChild(
-        button(t("start"), "card-btn", () => {
-          row.querySelectorAll("button").forEach((b) => (b.disabled = true));
-          runTool(tool, () => afterTool(tool.id));
-        })
-      );
-      row.appendChild(card);
-    });
+    const now = el("div", "card tool-card now-card");
+    now.appendChild(el("div", "meta", `${t("rightNow")} · ${t("minutes", tool.minutes)}`));
+    now.appendChild(el("h3", null, tool.title));
+    now.appendChild(el("p", null, tool.why));
+    now.appendChild(
+      button(t("start"), "card-btn", () => {
+        now.querySelector("button").disabled = true;
+        runTool(tool, (chosen) => {
+          if (chosen) conv.chosenStep = chosen;
+          afterTool(tool.id);
+        });
+      })
+    );
+    row.appendChild(now);
+    const stepText = tomorrowStep();
+    if (stepText && conv.tomorrowAdded !== stepText) {
+      const later = el("div", "card tool-card tomorrow-card");
+      later.appendChild(el("div", "meta", t("forTomorrow")));
+      later.appendChild(el("h3", null, t("tomorrowTitle")));
+      later.appendChild(el("p", null, stepText));
+      const add = button(t("addStep"), "card-btn ghost-btn", () => {
+        addStep(stepText);
+        conv.tomorrowAdded = stepText;
+        if (!conv.chosenStep) conv.chosenStep = stepText;
+        add.textContent = t("added");
+        add.disabled = true;
+        botRow(E.line("tomorrow_added", state.lang, pg(), ug()));
+      });
+      later.appendChild(add);
+      row.appendChild(later);
+    }
     msgs().appendChild(row);
     actionsRow([[t("skipBoth"), closeSession, "chip ghost"]]);
     scrollDown();
@@ -840,7 +1004,9 @@
   async function closeSession() {
     conv.stage = "close";
     const typing = typingRow();
-    const res = await getTurn("summary", conv.allUser.join(" \n"));
+    const res = conv.scene
+      ? (await new Promise((r) => setTimeout(r, 500)), E.sceneLine(conv.scene, "summary", "", state.lang, pg(), ug()))
+      : await getTurn("summary", conv.allUser.join(" \n"));
     typing.remove();
     const summary = res.crisis ? E.turn({ stage: "summary", message: "", lang: state.lang, topic: conv.topic }).text : res.text;
     botRow(E.line("close", state.lang, pg(), ug(), { summary }));
@@ -855,16 +1021,31 @@
       });
       state.sessions = state.sessions.slice(-30);
       store.set("saathi.sessions", state.sessions);
-      const stepText = E.smallStep(conv.feeling || conv.topic, state.lang, ug());
+      // Show how the mood moved, when it went up.
+      if (conv.moodStart && moodEnd > conv.moodStart) {
+        botRow(E.line("mood_up", state.lang, pg(), ug(), { start: t("moods")[conv.moodStart - 1], end: t("moods")[moodEnd - 1] }), { mark: "calm" });
+        setMark($("headerMark"), "calm", persona().tint);
+      }
       const card = el("div", "card step-card");
-      card.appendChild(el("div", "meta", E.line("small_step_offer", state.lang, pg(), ug())));
-      card.appendChild(el("p", null, stepText));
-      const add = button(t("addStep"), "card-btn", () => {
-        addStep(stepText);
-        add.textContent = t("added");
-        add.disabled = true;
-      });
-      card.appendChild(add);
+      if (conv.chosenStep) {
+        card.appendChild(el("div", "meta", E.line("step_chosen", state.lang, pg(), ug())));
+        card.appendChild(el("p", null, conv.chosenStep));
+        const done = button(t("added"), "card-btn", () => {});
+        done.disabled = true;
+        card.appendChild(done);
+      } else {
+        const stepText = conv.scene
+          ? E.sceneLine(conv.scene, "small_step", "", state.lang, pg(), ug()).text
+          : E.smallStep(conv.feeling || conv.topic, state.lang, ug());
+        card.appendChild(el("div", "meta", E.line("small_step_offer", state.lang, pg(), ug())));
+        card.appendChild(el("p", null, stepText));
+        const add = button(t("addStep"), "card-btn", () => {
+          addStep(stepText);
+          add.textContent = t("added");
+          add.disabled = true;
+        });
+        card.appendChild(add);
+      }
       msgs().appendChild(card);
       botRow(E.line("next_checkin", state.lang, pg(), ug()) + " " + E.line("close_thanks", state.lang, pg(), ug()));
       actionsRow([[t("newChat"), startSession, "chip"]]);
@@ -978,10 +1159,19 @@
     box.appendChild(first);
   }
 
+  function canUnderstandVoice() {
+    if (window.SAATHI_DEMO) return true;
+    const serverStt = state.health && (state.health.stt || state.health.wispr_enabled);
+    return Boolean(serverStt || window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
   async function startRecording(e) {
     if (state.busy || rec.active) return;
     stopSpeaking();
     if (!window.VoiceRecorder || !window.VoiceRecorder.supported()) return micUnavailable();
+    // No speech to text key and a browser without speech recognition (Safari, Firefox):
+    // voice can't be understood here, so say so once and offer typing.
+    if (!canUnderstandVoice()) return micUnavailable(t("chromeTip"));
     rec.cancel = false;
     rec.startX = e && e.clientX ? e.clientX : 0;
     rec.startedAt = performance.now();
@@ -1091,6 +1281,12 @@
     if (!conv) startSession();
     // Silence or crying (speech in under 20% of the note): not an error.
     if (r.loudDb < -55 || (r.speechFraction < 0.2 && !r.browserText)) {
+      conv.silences = (conv.silences || 0) + 1;
+      if (conv.silences >= 2) {
+        // Same line twice feels robotic: the mic may be blocked, so offer typing.
+        sysRow(t("micQuiet"), [[t("typeInstead"), openTyping, "chip"]]);
+        return;
+      }
       botRow(t("silence"));
       actionsRow([[t("breatheTogether"), () => runTool(E.tool("breathing", state.lang, pg(), ug()), () => botRow(E.line("tool_done", state.lang, pg(), ug()), { mark: "calm" })), "chip"]]);
       return;
@@ -1100,7 +1296,7 @@
 
     let text = "";
     let usedWispr = false;
-    if (state.health.wispr_enabled && !window.SAATHI_DEMO) {
+    if ((state.health.stt || state.health.wispr_enabled) && !window.SAATHI_DEMO) {
       const typing = typingRow();
       const out = await sendToWispr(r.wav());
       typing.remove();
@@ -1136,6 +1332,7 @@
       return;
     }
     conv.failStreak = 0;
+    conv.silences = 0;
     handleUser(text);
   }
 
@@ -1167,6 +1364,7 @@
       e.preventDefault();
       if (recorder) return;
       if (!window.VoiceRecorder || !window.VoiceRecorder.supported()) return micUnavailable();
+      if (!canUnderstandVoice()) return micUnavailable(t("chromeTip"));
       try {
         b.setPointerCapture(e.pointerId);
       } catch (_) {}
@@ -1194,7 +1392,7 @@
       }
       const result = await r.stop();
       let text = "";
-      if (state.health.wispr_enabled && !window.SAATHI_DEMO) {
+      if ((state.health.stt || state.health.wispr_enabled) && !window.SAATHI_DEMO) {
         const out = await sendToWispr(result.wav(), 1);
         if (out && out.text) text = out.text;
       }
@@ -1228,13 +1426,14 @@
     box.hidden = false;
     clearInterval(runnerTimer);
     let finished = false;
-    const finish = (completed) => {
+    const finish = (completed, data) => {
       if (finished) return;
       finished = true;
       clearInterval(runnerTimer);
       stopSpeaking();
       box.hidden = true;
-      if (completed && onDone) onDone();
+      next.disabled = false;
+      if (completed && onDone) onDone(data);
     };
     $("runnerClose").onclick = () => finish(false);
 
@@ -1413,9 +1612,85 @@
       next.disabled = true;
       next.onclick = () => {
         if (!picked) return;
-        next.disabled = false;
         addStep(picked);
-        finish(true);
+        finish(true, picked);
+      };
+      return;
+    }
+
+    // ---- Sort worries: in my hands / not in my hands, then pick one as tomorrow's step ----
+    if (tool.kind === "sort") {
+      const placed = new Map();
+      const intro = el("p", "step-big small", tool.steps[0]);
+      const list = el("div", "sort-list");
+      const counts = el("div", "sort-counts");
+      const addRow = el("form", "cloud-form");
+      const addInput = el("input", "text-field");
+      addInput.placeholder = t("addWorry");
+      addInput.maxLength = 60;
+      const addBtn = el("button", "chip small", t("add"));
+      addBtn.type = "submit";
+      addRow.append(addInput, addBtn);
+      const renderCounts = () => {
+        const mine = [...placed.values()].filter((v) => v === 0).length;
+        const notMine = [...placed.values()].filter((v) => v === 1).length;
+        counts.textContent = `${tool.labels[0]}: ${mine} · ${tool.labels[1]}: ${notMine}`;
+        next.disabled = placed.size < list.children.length;
+      };
+      const addItem = (text) => {
+        const row = el("div", "sort-row");
+        row.appendChild(el("span", "sort-text", text));
+        const btns = el("div", "sort-btns");
+        tool.labels.forEach((lab, idx) => {
+          const b = button(lab, `sort-btn ${idx === 0 ? "mine" : "not"}`, () => {
+            placed.set(text, idx);
+            btns.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            row.classList.toggle("is-mine", idx === 0);
+            row.classList.toggle("is-not", idx === 1);
+            renderCounts();
+          });
+          btns.appendChild(b);
+        });
+        row.appendChild(btns);
+        list.appendChild(row);
+        renderCounts();
+      };
+      tool.items.forEach(addItem);
+      addRow.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = addInput.value.trim();
+        if (!v) return;
+        addItem(v);
+        addInput.value = "";
+      });
+      body.append(intro, list, addRow, counts);
+      next.textContent = t("next");
+      next.disabled = true;
+      next.onclick = () => {
+        const mine = [...placed.entries()].filter(([, v]) => v === 0).map(([k]) => k);
+        if (!mine.length) return finish(true);
+        body.textContent = "";
+        body.appendChild(el("p", "step-big small", tool.steps[1]));
+        const grid = el("div", "option-grid");
+        let picked = null;
+        mine.forEach((m) => {
+          const b = button(m, "option", () => {
+            grid.querySelectorAll(".option").forEach((x) => x.classList.remove("selected"));
+            b.classList.add("selected");
+            picked = m;
+            next.disabled = false;
+          });
+          grid.appendChild(b);
+        });
+        body.appendChild(grid);
+        next.textContent = t("addStep");
+        next.disabled = true;
+        next.onclick = () => {
+          if (!picked) return;
+          addStep(picked);
+          finish(true, picked);
+        };
       };
       return;
     }

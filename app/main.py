@@ -4,7 +4,7 @@ Routes
   GET  /                 the app (static files)
   GET  /api/health       server up? which keys are set?
   GET  /api/notebook     the notebook (built in replies) as JSON
-  POST /api/transcribe   voice note -> text with Wispr Flow (needs WISPR_API_KEY)
+  POST /api/transcribe   voice note -> text with Wispr Flow or Sarvam (needs WISPR_API_KEY or SARVAM_API_KEY)
   POST /api/turn         one conversation step: reflect, explore or summary
   POST /api/speak        text -> natural voice audio (needs SARVAM or ELEVENLABS key)
 """
@@ -19,7 +19,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import gemini, notebook, voice, wispr
+from . import gemini, notebook, sarvam_stt, voice, wispr
 
 log = logging.getLogger("saathi")
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -42,7 +42,7 @@ class Turn(BaseModel):
 
 
 class TurnRequest(BaseModel):
-    stage: Literal["reflect", "explore", "summary"]
+    stage: Literal["reflect", "explore", "summary", "after"]
     message: str = Field(default="", max_length=4000)
     lang: Literal["hi", "en"] = "hi"
     topic: str | None = Field(default=None, max_length=40)
@@ -53,6 +53,9 @@ class TurnRequest(BaseModel):
     turn: int = Field(default=1, ge=1, le=50)
     current: str | None = Field(default=None, max_length=40)
     history: list[Turn] = Field(default_factory=list, max_length=20)
+    # Demo flow: the hand-written line for this step. With AI on, Gemini
+    # rewrites it in its own words around what the user said.
+    guide: str | None = Field(default=None, max_length=800)
 
 
 class SpeakRequest(BaseModel):
@@ -66,12 +69,21 @@ class TranscribeRequest(BaseModel):
     lang: Literal["hi", "en"] = "hi"
 
 
+def stt_provider() -> str | None:
+    if wispr.is_enabled():
+        return "wispr"
+    if sarvam_stt.is_enabled():
+        return "sarvam"
+    return None
+
+
 @app.get("/api/health")
 def health():
     return {
         "status": "ok",
         "ai_enabled": gemini.is_enabled(),
         "wispr_enabled": wispr.is_enabled(),
+        "stt": stt_provider(),
         "voice": voice.provider(),
         "model": gemini.model_name() if gemini.is_enabled() else None,
     }
@@ -84,14 +96,18 @@ def get_notebook():
 
 @app.post("/api/transcribe")
 async def transcribe(req: TranscribeRequest):
-    if not wispr.is_enabled():
-        # The browser falls back to its own speech recognition.
-        raise HTTPException(status_code=503, detail="Wispr Flow key not set")
-    try:
-        return await wispr.transcribe(req.audio_b64, req.lang)
-    except Exception as exc:
-        log.warning("Wispr Flow failed: %s", exc)
-        raise HTTPException(status_code=502, detail="Transcription failed") from exc
+    # Wispr Flow first, then Sarvam. With neither, the browser uses its own recognition.
+    engines = [e for e in (wispr, sarvam_stt) if e.is_enabled()]
+    if not engines:
+        raise HTTPException(status_code=503, detail="Speech to text key not set")
+    for engine in engines:
+        try:
+            out = await engine.transcribe(req.audio_b64, req.lang)
+            out["engine"] = engine.__name__.rsplit(".", 1)[-1]
+            return out
+        except Exception as exc:
+            log.warning("%s failed: %s", engine.__name__, exc)
+    raise HTTPException(status_code=502, detail="Transcription failed")
 
 
 @app.post("/api/speak")
@@ -114,7 +130,7 @@ async def turn(req: TurnRequest):
 
     def scripted(notice):
         result = notebook.scripted_turn(
-            req.stage, req.message, lang, req.topic, req.persona_gender, user_gender, req.used,
+            "reflect" if req.stage == "after" else req.stage, req.message, lang, req.topic, req.persona_gender, user_gender, req.used,
             turn=req.turn, current=req.current,
         )
         result["source"] = "safety" if result.get("crisis") else "scripted"
@@ -125,17 +141,23 @@ async def turn(req: TurnRequest):
     if notebook.crisis_level(req.message):
         return scripted(None)
 
-    # 2. No key: the notebook.
+    # 2. No key: the notebook (or the demo flow's own line).
     if not gemini.is_enabled():
+        if req.guide:
+            return {"text": req.guide, "feeling": None, "crisis": None, "source": "scripted", "notice": KEY_NOT_SET[lang]}
         return scripted(KEY_NOT_SET[lang])
 
     # 3. AI, with the notebook as the safety net.
     try:
         history = [t.model_dump() for t in req.history]
-        ai = await gemini.ask(req.stage, req.message, lang, history, req.persona, req.persona_gender, user_gender)
+        ai = await gemini.ask(
+            req.stage, req.message, lang, history, req.persona, req.persona_gender, user_gender, guide=req.guide
+        )
         return {"text": ai["text"], "feeling": ai["feeling"], "crisis": None, "source": "ai", "notice": None}
     except Exception as exc:
         log.warning("Gemini call failed, using notebook: %s", exc)
+        if req.guide:
+            return {"text": req.guide, "feeling": None, "crisis": None, "source": "scripted", "notice": AI_FAILED[lang]}
         return scripted(AI_FAILED[lang])
 
 

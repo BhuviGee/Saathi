@@ -87,6 +87,16 @@
         "चाहता",
         "चाहती",
         "चाहता"
+      ],
+      "dabe": [
+        "दबे हुए",
+        "दबी हुई",
+        "दबे हुए"
+      ],
+      "the": [
+        "थे",
+        "थीं",
+        "थे"
       ]
     }
   },
@@ -290,8 +300,8 @@
   ],
   "lines": {
     "checkin": {
-      "hi": "नमस्ते, मैं {name} हूँ। आज आप कैसा महसूस कर {rahe} हैं? नीचे एक चेहरा चुनिए, या माइक दबाकर बोलिए।",
-      "en": "Hi, I'm {name}. How are you feeling today? Pick a face below, or hold the mic and talk."
+      "hi": "नमस्ते, मैं {name} हूँ। आज आप कैसा महसूस कर {rahe} हैं? नीचे से चुनिए, या माइक दबाकर बोलिए।",
+      "en": "Hi, I'm {name}. How are you feeling today? Choose below, or hold the mic and talk."
     },
     "returning": {
       "hi": "फिर से स्वागत है। पिछली बार हमने {summary} के बारे में बात की थी। आज कैसा है?",
@@ -322,16 +332,16 @@
       "en": "Shall we try a small exercise, or keep talking?"
     },
     "pick_tool": {
-      "hi": "ये दो चीज़ें मदद कर सकती हैं। जो ठीक लगे, वो चुनिए।",
-      "en": "These two might help. Pick whichever feels right."
+      "hi": "एक चीज़ अभी कर सकते हैं, और एक कल के लिए रख सकते हैं।",
+      "en": "Here's one thing to try right now, and one to carry into tomorrow."
     },
     "tool_done": {
       "hi": "बहुत अच्छा किया। एक पल रुककर महसूस कीजिए, अभी कैसा लग रहा है।",
       "en": "Well done. Pause for a moment and notice how you feel now."
     },
     "close": {
-      "hi": "आज आपने {summary} के बारे में बात की। अब आप कैसा महसूस कर {rahe} हैं, 1 से 5 में?",
-      "en": "Today you talked about {summary}. How do you feel now, from 1 to 5?"
+      "hi": "आज आपने {summary} के बारे में बात की। अब आप कैसा महसूस कर {rahe} हैं?",
+      "en": "Today you talked about {summary}. How do you feel now?"
     },
     "close_thanks": {
       "hi": "बात करने के लिए शुक्रिया। मैं यहीं हूँ, जब भी मन करे, आ जाइए।",
@@ -356,6 +366,18 @@
     "after_tool_offer": {
       "hi": "आगे क्या करें? हम और बात कर सकते हैं, एक और अभ्यास कर सकते हैं, या आज के लिए यहीं रुक सकते हैं।",
       "en": "What next? We can keep talking, try another exercise, or stop here for today."
+    },
+    "mood_up": {
+      "hi": "शुरुआत में आप \"{start}\" महसूस कर {rahe} {the}, और अब \"{end}\"। यह छोटा सा बदलाव भी मायने रखता है।",
+      "en": "You started out feeling \"{start}\", and now \"{end}\". Even a small shift matters."
+    },
+    "step_chosen": {
+      "hi": "कल के लिए आपका छोटा कदम, जो आपने ख़ुद चुना:",
+      "en": "Your small step for tomorrow, chosen by you:"
+    },
+    "tomorrow_added": {
+      "hi": "बढ़िया, यह कल के लिए आपके छोटे कदमों में जुड़ गया। चाहें तो अभी वाला अभ्यास भी कर सकते हैं।",
+      "en": "Good, that's in your small steps for tomorrow. You can still try the one for right now."
     }
   },
   "general": {
@@ -626,7 +648,7 @@
         "self_compassion"
       ],
       "summary": {
-        "hi": "मन का भारीपन",
+        "hi": "मन के भारीपन",
         "en": "feeling low"
       },
       "small_step": {
@@ -758,7 +780,7 @@
         "self_compassion"
       ],
       "summary": {
-        "hi": "अकेलापन",
+        "hi": "अकेलेपन",
         "en": "feeling lonely"
       },
       "small_step": {
@@ -828,7 +850,7 @@
         "journaling"
       ],
       "summary": {
-        "hi": "गुस्सा",
+        "hi": "गुस्से",
         "en": "your anger"
       },
       "small_step": {
@@ -889,7 +911,7 @@
         "worry_time"
       ],
       "summary": {
-        "hi": "ज़्यादा सोचना",
+        "hi": "ज़्यादा सोचने",
         "en": "overthinking"
       },
       "small_step": {
@@ -963,7 +985,7 @@
         "breathing"
       ],
       "summary": {
-        "hi": "परीक्षा का दबाव",
+        "hi": "परीक्षा के दबाव",
         "en": "exam pressure"
       },
       "small_step": {
@@ -1042,7 +1064,7 @@
         "values"
       ],
       "summary": {
-        "hi": "घर का दबाव",
+        "hi": "घर के दबाव",
         "en": "pressure at home"
       },
       "small_step": {
@@ -1111,7 +1133,7 @@
         "unsent_letter"
       ],
       "summary": {
-        "hi": "दिल टूटने का दर्द",
+        "hi": "दिल टूटने के दर्द",
         "en": "your heartbreak"
       },
       "small_step": {
@@ -1316,7 +1338,7 @@
         "thought_clouds"
       ],
       "summary": {
-        "hi": "ख़ुद के बारे में कड़ी सोच",
+        "hi": "ख़ुद से सख़्ती",
         "en": "being hard on yourself"
       },
       "small_step": {
@@ -1454,7 +1476,7 @@
         "values"
       ],
       "summary": {
-        "hi": "आज की अच्छी बातें",
+        "hi": "दिन की अच्छी बातों",
         "en": "what went well"
       },
       "small_step": {
@@ -2133,6 +2155,60 @@
           "Stretch gently for 5 minutes"
         ]
       }
+    },
+    "control_sort": {
+      "kind": "sort",
+      "minutes": 3,
+      "title": {
+        "hi": "क्या मेरे हाथ में है?",
+        "en": "What's in my hands?"
+      },
+      "why": {
+        "hi": "जब चिंता बहुत हो, तो उसे दो हिस्सों में बाँटने से ताक़त फिर से अपने हाथ में महसूस होती है।",
+        "en": "When worry piles up, splitting it into two parts helps you feel some power back in your own hands."
+      },
+      "steps": {
+        "hi": [
+          "हर चिंता को सही खाने में रखिए: मेरे हाथ में, या मेरे हाथ में नहीं।",
+          "अब \"मेरे हाथ में\" से एक चीज़ चुनिए, जिससे कल शुरुआत हो सकती है।"
+        ],
+        "en": [
+          "Put each worry in the right column: in my hands, or not in my hands.",
+          "Now pick one thing from \"in my hands\" that you can start tomorrow."
+        ]
+      },
+      "labels": {
+        "hi": [
+          "मेरे हाथ में",
+          "मेरे हाथ में नहीं"
+        ],
+        "en": [
+          "In my hands",
+          "Not in my hands"
+        ]
+      },
+      "items": {
+        "hi": [
+          "लेऑफ़ का फ़ैसला",
+          "बॉस का मूड",
+          "अपना CV अपडेट करना",
+          "EMI का एक महीने का प्लान बनाना",
+          "आज रात ठीक से सोना",
+          "किसी पुराने साथी से नौकरी के बारे में बात करना",
+          "दूसरे क्या सोचते हैं",
+          "मार्केट की हालत"
+        ],
+        "en": [
+          "The layoff decision",
+          "My boss's mood",
+          "Updating my CV",
+          "Making a one month EMI plan",
+          "Sleeping well tonight",
+          "Talking to an old colleague about jobs",
+          "What others think",
+          "The job market"
+        ]
+      }
     }
   },
   "crisis": {
@@ -2279,14 +2355,197 @@
   },
   "after_tool_reflect": {
     "hi": [
-      "आपने नोटिस किया, \"{echo}\"। अभ्यास हर बार अलग महसूस होता है, और जो भी आपने महसूस किया, वह ठीक है। क्या मैंने सही समझा?",
-      "\"{echo}\", इसे नोटिस करना अपने आप में एक कदम है। लगता है कुछ थोड़ा बदला है, पर पूरा नहीं। क्या ऐसा है?",
-      "शुक्रिया बताने के लिए। \"{echo}\", लगता है अभी भी मन में कुछ बाकी है जिसे थोड़ी और जगह चाहिए। क्या मैं सही हूँ?"
+      "आपने नोटिस किया, \"{echo}\"। अभ्यास हर बार अलग महसूस होता है, और जो भी आपने महसूस किया, वह ठीक है।",
+      "\"{echo}\", इसे नोटिस करना अपने आप में एक कदम है। लगता है कुछ थोड़ा बदला है, पर पूरा नहीं।",
+      "शुक्रिया बताने के लिए। \"{echo}\", लगता है अभी भी मन में कुछ बाकी है जिसे थोड़ी और जगह चाहिए।"
     ],
     "en": [
-      "You noticed, \"{echo}\". An exercise feels different each time, and whatever you felt is okay. Did I get that right?",
-      "\"{echo}\". Noticing that is a step in itself. It sounds like something shifted a little, but not completely. Is that right?",
-      "Thank you for sharing. \"{echo}\". It sounds like something is still there that needs a little more room. Am I right?"
+      "You noticed, \"{echo}\". An exercise feels different each time, and whatever you felt is okay.",
+      "\"{echo}\". Noticing that is a step in itself. It sounds like something shifted a little, but not completely.",
+      "Thank you for sharing. \"{echo}\". It sounds like something is still there that needs a little more room."
     ]
+  },
+  "scenes": {
+    "work": {
+      "about": "Hand-written demo flow for work burnout and job loss. Used when no AI key is set and the first message is about work.",
+      "topics": [
+        "burnout",
+        "money"
+      ],
+      "trigger": [
+        "office",
+        "boss",
+        "manager",
+        "job",
+        "naukri",
+        "layoff",
+        "laid off",
+        "deadline",
+        "appraisal",
+        "kaam",
+        "work",
+        "salary",
+        "resign",
+        "fired",
+        "company",
+        "chhatni",
+        "नौकरी",
+        "ऑफ़िस",
+        "ऑफिस",
+        "बॉस",
+        "काम",
+        "छँटनी",
+        "छंटनी",
+        "डेडलाइन",
+        "कंपनी",
+        "सैलरी"
+      ],
+      "reflect1": {
+        "variants": [
+          {
+            "words": [
+              "layoff",
+              "laid off",
+              "chhatni",
+              "nikaal",
+              "nikal",
+              "naukri ja",
+              "naukri chal",
+              "job ja",
+              "job chal",
+              "fired",
+              "notice",
+              "छँटनी",
+              "छंटनी",
+              "निकाल",
+              "नौकरी जा",
+              "नौकरी चल",
+              "ले-ऑफ़",
+              "लेऑफ़",
+              "layoffs",
+              "job cuts",
+              "downsizing",
+              "retrenchment",
+              "losing my job",
+              "lose my job",
+              "losing the job",
+              "pink slip"
+            ],
+            "hi": "लगता है आप दो तरफ़ से {dabe} हैं: एक तरफ़ हर दिन बढ़ता काम, और दूसरी तरफ़ नौकरी जाने का डर। ऐसे में मन को चैन मिलना सच में मुश्किल है। क्या मैंने सही समझा?",
+            "en": "It sounds like you're being squeezed from two sides: more work every day, and the fear of losing your job. It's really hard for the mind to rest like that. Did I get that right?"
+          }
+        ],
+        "default": {
+          "hi": "लगता है काम का दबाव इतना बढ़ गया है कि दिन ख़त्म होने के बाद भी मन ऑफ़िस में ही अटका रहता है। क्या मैंने सही समझा?",
+          "en": "It sounds like the pressure at work has grown so much that your mind stays at the office even after the day ends. Did I get that right?"
+        }
+      },
+      "explore1": {
+        "hi": "इसमें सबसे भारी क्या लगता है: काम का बोझ, बॉस का रवैया, या आगे क्या होगा इसकी चिंता?",
+        "en": "Which part feels heaviest: the workload, your boss's attitude, or worry about what happens next?"
+      },
+      "reflect2": {
+        "variants": [
+          {
+            "words": [
+              "emi",
+              "ghar",
+              "family",
+              "mummy",
+              "papa",
+              "parents",
+              "maa",
+              "loan",
+              "rent",
+              "kiraya",
+              "paise",
+              "zimmedari",
+              "responsibility",
+              "depend",
+              "घर",
+              "परिवार",
+              "मम्मी",
+              "पापा",
+              "माँ",
+              "ईएमआई",
+              "किराया",
+              "पैसे",
+              "ज़िम्मेदारी",
+              "जिम्मेदारी",
+              "emis",
+              "loans",
+              "bills"
+            ],
+            "hi": "तो बात सिर्फ़ नौकरी की नहीं है, उन लोगों की भी है जो आप पर निर्भर हैं। इतनी ज़िम्मेदारी अकेले उठाना बहुत भारी होता है, और फिर भी आप डटे हुए हैं। क्या ऐसा है?",
+            "en": "So it isn't only about the job, it's about the people who depend on you. Carrying that much responsibility alone is very heavy, and still you're holding on. Is that right?"
+          },
+          {
+            "words": [
+              "boss",
+              "manager",
+              "insult",
+              "chilla",
+              "daant",
+              "respect",
+              "बॉस",
+              "मैनेजर",
+              "डाँट",
+              "चिल्ला",
+              "इज़्ज़त"
+            ],
+            "hi": "लगता है बॉस के रवैये से आपकी मेहनत दिखती ही नहीं, और यह बात अंदर से थका देती है। क्या ऐसा है?",
+            "en": "It sounds like your boss's attitude makes all your hard work feel unseen, and that wears you down inside. Is that right?"
+          },
+          {
+            "words": [
+              "darr",
+              "dar",
+              "fear",
+              "scared",
+              "future",
+              "aage",
+              "kya hoga",
+              "डर",
+              "आगे",
+              "क्या होगा",
+              "scares",
+              "scared",
+              "afraid",
+              "worried"
+            ],
+            "hi": "लगता है सबसे बड़ा डर उस \"क्या होगा अगर\" का है, जो अभी हुआ भी नहीं है, पर मन उसे बार बार जी रहा है। क्या मैं सही हूँ?",
+            "en": "It sounds like the biggest fear is the \"what if\": something that hasn't happened yet, but your mind keeps living through it again and again. Am I right?"
+          }
+        ],
+        "default": {
+          "hi": "\"{echo}\", सुनकर लगता है कि यह सब काफ़ी समय से आपके कंधों पर है, और आपने इसे किसी से खुलकर कहा नहीं। क्या ऐसा है?",
+          "en": "\"{echo}\". It sounds like this has been on your shoulders for a while, and you haven't said it openly to anyone. Is that right?"
+        }
+      },
+      "offer": {
+        "hi": "जब सब कुछ हाथ से फिसलता लगे, तो एक छोटा सा अभ्यास मदद करता है: यह अलग करना कि क्या आपके हाथ में है और क्या नहीं। करके देखें?",
+        "en": "When everything feels like it's slipping away, a small exercise helps: sorting what's in your hands from what isn't. Shall we try it?"
+      },
+      "tools": [
+        "control_sort",
+        "muscle_relax"
+      ],
+      "after_tool": {
+        "hi": "अब दोनों खाने देखकर कैसा लग रहा है?",
+        "en": "Looking at both columns now, how does it feel?"
+      },
+      "after_tool_reflect": {
+        "hi": "आपने कहा, \"{echo}\"। जब हम उस पर ध्यान देते हैं जो हमारे हाथ में है, तो डर थोड़ा छोटा और रास्ता थोड़ा साफ़ दिखने लगता है।",
+        "en": "You said, \"{echo}\". When we focus on what's in our hands, the fear gets a little smaller and the way forward a little clearer."
+      },
+      "summary": {
+        "hi": "काम के दबाव और नौकरी की चिंता",
+        "en": "pressure at work and worry about your job"
+      },
+      "small_step": {
+        "hi": "कल 20 मिनट निकालकर अपना CV अपडेट करना शुरू कीजिए, बस शुरुआत।",
+        "en": "Tomorrow, take 20 minutes to start updating your CV, just a start."
+      }
+    }
   }
 }
