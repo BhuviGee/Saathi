@@ -8,7 +8,7 @@ services:
       # Optional. Leave empty and the app still runs with built in replies.
       # To enable AI, create a .env file next to this one (see .env.example).
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       # Optional. Wispr Flow speech to text. Without it, the browser's own speech recognition is used.
       WISPR_API_KEY: ${WISPR_API_KEY:-}
       # Optional. Sarvam: natural voice and speech to text. ElevenLabs: voice only.
