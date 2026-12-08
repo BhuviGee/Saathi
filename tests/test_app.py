@@ -368,7 +368,7 @@ def test_gemini_tries_backup_model_when_busy(monkeypatch):
     def handler(request):
         model = request.url.path.split("/")[-1].split(":")[0]
         seen.append(model)
-        if model == "gemini-flash-lite-latest":
+        if model == "gemini-3.5-flash-lite":
             return httpx.Response(503, json={})
         return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '{"text": "ठीक है", "feeling": "burnout"}'}]}}]})
 
@@ -376,7 +376,7 @@ def test_gemini_tries_backup_model_when_busy(monkeypatch):
     real = httpx.AsyncClient
     monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     out = asyncio.run(gemini.ask("reflect", "office", "hi", [], "zoya", "f", "woman"))
-    assert out["text"] == "ठीक है" and seen[:2] == ["gemini-flash-lite-latest", "gemini-flash-latest"]
+    assert out["text"] == "ठीक है" and seen[:2] == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 
 def test_gemini_asks_for_quick_replies_and_retries_without_thinking(monkeypatch):
