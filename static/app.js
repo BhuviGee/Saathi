@@ -151,6 +151,7 @@
       previewMic: "इस प्रीव्यू में माइक नहीं चलता। लिखकर बात करें, या ऐप को Chrome में खोलें।",
       chromeTip: "इस ब्राउज़र में आवाज़ पहचान नहीं चलती। Chrome में खोलें, या यहाँ लिखकर बात करें।",
       langBtn: "English",
+      voiceSpeed: "आवाज़ की रफ़्तार",
       sessionSaved: "बातचीत सेव हो गई",
       ages: [["u18", "18 से कम"], ["18-24", "18 से 24"], ["25-34", "25 से 34"], ["35-49", "35 से 49"], ["50+", "50+"]],
       genders: [["woman", "महिला"], ["man", "पुरुष"], ["other", "अन्य"], ["neutral", "नहीं बताना"]],
@@ -289,6 +290,7 @@
       previewMic: "The mic doesn't work in this preview. Type instead, or open the app in Chrome.",
       chromeTip: "This browser can't understand voice. Open Saathi in Chrome, or type here.",
       langBtn: "हिन्दी",
+      voiceSpeed: "Voice speed",
       sessionSaved: "Conversation saved",
       ages: [["u18", "Under 18"], ["18-24", "18 to 24"], ["25-34", "25 to 34"], ["35-49", "35 to 49"], ["50+", "50+"]],
       genders: [["woman", "Woman"], ["man", "Man"], ["other", "Other"], ["neutral", "Prefer not to say"]],
@@ -330,6 +332,7 @@
   const state = {
     lang: store.get("saathi.lang", "hi"),
     voice: store.get("saathi.voice", true),
+    speed: store.get("saathi.speed", 1.25),
     profile: store.get("saathi.profile", null),
     sessions: store.get("saathi.sessions", []),
     steps: store.get("saathi.steps", []),
@@ -470,7 +473,7 @@
       const voices = window.speechSynthesis.getVoices();
       const match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(state.lang));
       if (match) u.voice = match;
-      u.rate = 0.95;
+      u.rate = state.speed;
       u.pitch = gender === "f" ? 1.1 : 0.8;
       u.onend = done;
       u.onerror = done;
@@ -523,6 +526,7 @@
           done();
         };
         audio.onerror = done;
+        audio.playbackRate = state.speed;
         currentAudio = audio;
         await audio.play();
         return;
@@ -570,6 +574,7 @@
       box.appendChild(
         button(label, cls || "chip", (ev) => {
           box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+          stopSpeaking();
           // Show which one was picked: it fills with colour, the others fade.
           if (ev && ev.currentTarget) ev.currentTarget.classList.add("chosen");
           fn();
@@ -804,7 +809,24 @@
 
   async function handleUser(text, opts = {}) {
     text = (text || "").trim();
-    if (!text || state.busy) return;
+    if (!text) return;
+    // They've said something new: stop reading out the old reply.
+    stopSpeaking();
+    if (state.busy && conv) {
+      // A reply is still on its way: show their words now, answer them next,
+      // and show the outdated reply without reading it aloud.
+      const row = opts.row || userRow(text);
+      if (opts.row) opts.row.querySelector(".bubble").textContent = text;
+      const lvl = E.crisisLevel(text);
+      if (lvl) {
+        conv.dropReply = true;
+        conv.pending = null;
+        return lvl === "strong" ? showCrisis() : askSafety();
+      }
+      conv.pending = { text, row };
+      return;
+    }
+    if (state.busy) return;
     if (!conv || conv.stage === "done") startSession();
 
     if (opts.row) {
@@ -827,6 +849,9 @@
     // With a Gemini key, Gemini follows the same steps in its own words.
     if (!conv.scene && conv.turns === 1) conv.scene = E.sceneFor(text, conv.topic);
     state.busy = true;
+    conv.pending = null;
+    conv.dropReply = false;
+    let next = null;
     const typing = typingRow();
     try {
       let res;
@@ -846,12 +871,24 @@
         res = await getTurn("reflect", text);
       }
       typing.remove();
+      if (conv.dropReply) {
+        conv.dropReply = false;
+        return;
+      }
       // Only show server notices when AI is on (e.g. "AI did not respond"); demo mode has its own banner.
       if (res.notice && state.health.ai_enabled) showNotice(res.notice);
       if (res.crisis === "strong") return showCrisis(res.text);
       if (res.crisis === "soft") return askSafety(res.text);
       if (res.feeling && res.feeling !== "general") conv.feeling = res.feeling;
       if (res.raw) conv.used.push(res.raw);
+      if (conv.pending) {
+        // They already said more: keep this reply quiet and answer the new point.
+        botRow(res.text, { silent: true });
+        conv.afterTool = false;
+        next = conv.pending;
+        conv.pending = null;
+        return;
+      }
       botRow(res.text);
       // After an exercise: reflect what they noticed, then always ask how to go on
       // (keep talking, another exercise, or stop) instead of another yes/no loop.
@@ -866,6 +903,7 @@
       ]);
     } finally {
       state.busy = false;
+      if (next) setTimeout(() => handleUser(next.text, { row: next.row }), 0);
     }
   }
 
@@ -984,15 +1022,24 @@
     });
   }
 
+  // The feelings in this conversation, strongest first: the latest one the AI or the
+  // notebook heard, then everything they've said so far, then the topic they picked.
+  function rankedFeelings() {
+    const NB = E.NB;
+    return [conv.feeling, ...E.detectFeelings(conv.allUser.join(" ")), conv.topic].filter(
+      (f, i, arr) => f && NB.feelings[f] && f !== "good" && arr.indexOf(f) === i
+    );
+  }
+
   function pickTools() {
     const fallback = ["breathing", "self_compassion", "grounding", "gratitude", "making_room", "bhramari"];
-    const ids = conv.scene
-      ? E.NB.scenes[conv.scene].tools
-      : E.NB.feelings[conv.feeling]
-        ? E.NB.feelings[conv.feeling].tools
-        : E.NB.general.tools;
+    const ranked = rankedFeelings();
+    const feelingIds = ranked.flatMap((f) => E.NB.feelings[f].tools);
+    const sceneIds = conv.scene ? E.NB.scenes[conv.scene].tools : [];
+    // A feeling heard in their own words comes first; the demo story's exercises follow.
+    const ids = conv.feeling && E.NB.feelings[conv.feeling] ? [...feelingIds, ...sceneIds] : [...sceneIds, ...feelingIds];
     const first = conv.decision ? ["think_through"] : [];
-    const pool = [...first, ...ids, ...fallback].filter((id, i, arr) => arr.indexOf(id) === i && !conv.toolsDone.includes(id));
+    const pool = [...first, ...ids, ...E.NB.general.tools, ...fallback].filter((id, i, arr) => arr.indexOf(id) === i && !conv.toolsDone.includes(id));
     return pool.slice(0, 2).map((id) => E.tool(id, state.lang, pg(), ug()));
   }
 
@@ -1000,7 +1047,7 @@
   function tomorrowStep() {
     return conv.scene
       ? E.sceneLine(conv.scene, "small_step", "", state.lang, pg(), ug()).text
-      : E.smallStep(conv.feeling || conv.topic, state.lang, ug());
+      : E.smallStep(rankedFeelings()[0] || conv.feeling || conv.topic, state.lang, ug());
   }
 
   // Two kinds of help: one exercise to do right now, one small task for tomorrow.
@@ -1082,7 +1129,7 @@
       } else {
         const stepText = conv.scene
           ? E.sceneLine(conv.scene, "small_step", "", state.lang, pg(), ug()).text
-          : E.smallStep(conv.feeling || conv.topic, state.lang, ug());
+          : E.smallStep(rankedFeelings()[0] || conv.feeling || conv.topic, state.lang, ug());
         card.appendChild(el("div", "meta", E.line("small_step_offer", state.lang, pg(), ug())));
         card.appendChild(el("p", null, stepText));
         const add = button(t("addStep"), "card-btn", () => {
@@ -2124,6 +2171,9 @@
       ? '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>'
       : '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3Zm18.7 4.3-1.4 1.4L18 13.4l-2.3 2.3-1.4-1.4 2.3-2.3-2.3-2.3 1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3Z"/></svg>';
     $("voiceToggle").setAttribute("aria-pressed", String(state.voice));
+    $("speedToggle").textContent = `${state.speed}×`;
+    $("speedToggle").setAttribute("aria-label", t("voiceSpeed"));
+    $("speedToggle").hidden = !state.voice;
     if (state.profile) renderHeader();
     renderSteps();
     if (!$("onboard").hidden) {
@@ -2204,6 +2254,13 @@
     $("langToggle").addEventListener("click", () => {
       state.lang = state.lang === "hi" ? "en" : "hi";
       store.set("saathi.lang", state.lang);
+      applyLanguage();
+    });
+    $("speedToggle").addEventListener("click", () => {
+      const speeds = [0.75, 1, 1.25, 1.5];
+      state.speed = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
+      store.set("saathi.speed", state.speed);
+      if (currentAudio) currentAudio.playbackRate = state.speed;
       applyLanguage();
     });
     $("voiceToggle").addEventListener("click", () => {

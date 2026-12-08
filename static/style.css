@@ -475,3 +475,7 @@ button:active:not(:disabled) { transform: scale(0.96); }
 .chip.chosen, .chip.ghost.chosen, button.chosen { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; opacity: 1 !important; box-shadow: 0 4px 12px rgba(116, 102, 217, 0.28); }
 .option.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
 .seg-btn.active, .seg-btn.on, .seg-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* Voice speed: tap to cycle 0.75x, 1x, 1.25x, 1.5x */
+.speed-btn { min-width: 52px; font-variant-numeric: tabular-nums; }
+.speed-btn[hidden] { display: none; }
