@@ -7,18 +7,37 @@ notebook, so the demo never breaks. Personas only change the AI's tone.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
+import time
 
 import httpx
 
 from .notebook import load
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-DEFAULT_MODEL = "gemini-flash-latest"
+# The fastest model goes first: short, warm replies don't need the bigger models.
+DEFAULT_MODEL = "gemini-flash-lite-latest"
 # If the chosen model is busy (503) or rate limited (429), try these next.
-BACKUP_MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+BACKUP_MODELS = ["gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
 RETRY_STATUS = {429, 500, 503, 504}
+# Speed limits: wait at most this long for one model, and this long in total,
+# before giving up and using the built-in reply. A long silence feels broken.
+PER_MODEL_TIMEOUT = 6.0
+TOTAL_BUDGET = 10.0
+MAX_OUTPUT_TOKENS = 512
+
+
+def thinking_config(model: str) -> dict:
+    """Ask the model to answer straight away instead of 'thinking' first.
+
+    Gemini 2.5 models take a thinking budget (0 turns it off); newer models
+    take a thinking level. If a model rejects this, the call is retried without it.
+    """
+    if "2.5" in model:
+        return {"thinkingBudget": 0}
+    return {"thinkingLevel": "minimal"}
 
 STAGE_TASK = {
     "reflect": (
@@ -38,6 +57,7 @@ therapist or doctor and never claim to be human. Your style: {tone}
 Rules: maximum 40 words; at most one question; reflect before suggesting; never diagnose or label;
 never give medication or medical advice; stay neutral and comforting: reflect feelings without simply agreeing,
 flattering or taking sides on people or decisions, and never encourage impulsive or harmful actions;
+if they face a decision, help them see their options and what matters most to them, but never decide for them;
 no lectures, empty reassurance or comparisons; vary your wording across turns; simple everyday words.
 The user may write or speak in Hindi, English or Hinglish: understand all of them. Reply language, never switch: {language}. Your own verbs use {pgender} grammar. Address the user as "आप"{ugender}.
 Task for this turn: {task}
@@ -124,21 +144,48 @@ async def ask(stage: str, message: str, lang: str, history: list, persona_id: st
         if text:
             contents.append({"role": role, "parts": [{"text": text}]})
     contents.append({"role": "user", "parts": [{"text": message or "(no words)"}]})
-    payload = {
+    base = {
         "systemInstruction": {"parts": [{"text": build_prompt(stage, lang, persona_id, persona_gender, user_gender, guide)}]},
         "contents": contents,
-        "generationConfig": {"responseMimeType": "application/json"},
     }
     models = [model_name()] + [m for m in BACKUP_MODELS if m != model_name()]
     last_error: Exception | None = None
-    async with httpx.AsyncClient(timeout=min(timeout, 12.0)) as client:
+    deadline = time.monotonic() + min(timeout, TOTAL_BUDGET)
+    async with httpx.AsyncClient() as client:
         for model in models:
+            left = deadline - time.monotonic()
+            if left < 1.5:
+                # Not enough time for another try: use the built-in reply instead.
+                break
+            config = {"responseMimeType": "application/json", "maxOutputTokens": MAX_OUTPUT_TOKENS}
+            payload = {**base, "generationConfig": {**config, "thinkingConfig": thinking_config(model)}}
             try:
-                resp = await client.post(
-                    API_URL.format(model=model),
-                    headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                    json=payload,
-                )
+                def post(body):
+                    # A hard limit on the whole call, not just on each pause in the data.
+                    wait = max(0.5, min(PER_MODEL_TIMEOUT, deadline - time.monotonic()))
+                    call = client.post(
+                        API_URL.format(model=model),
+                        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                        json=body,
+                        timeout=wait,
+                    )
+                    return asyncio.wait_for(call, timeout=wait)
+
+                resp = await post(payload)
+                if resp.status_code == 400 and deadline - time.monotonic() > 1.5:
+                    # This model doesn't accept the thinking setting: ask again without it.
+                    resp = await post({**base, "generationConfig": config})
+                if resp.status_code == 400:
+                    # Log Google's own reason (never the key), then try the next model,
+                    # unless the key itself is the problem.
+                    try:
+                        reason = str(resp.json().get("error", {}).get("message", ""))[:200]
+                    except ValueError:
+                        reason = resp.text[:200]
+                    last_error = RuntimeError(f"{model}: 400 {reason}")
+                    if "api key" in reason.lower():
+                        break
+                    continue
                 if resp.status_code in RETRY_STATUS or resp.status_code == 404:
                     # Busy, rate limited or model not found: try the next model.
                     last_error = httpx.HTTPStatusError(f"{model}: {resp.status_code}", request=resp.request, response=resp)
@@ -151,7 +198,8 @@ async def ask(stage: str, message: str, lang: str, history: list, persona_id: st
                     last_error = ValueError(f"{model}: reply not in {lang}")
                     continue
                 return reply
-            except (httpx.TimeoutException, httpx.TransportError) as exc:
+            except (httpx.TimeoutException, httpx.TransportError, asyncio.TimeoutError, KeyError, IndexError, ValueError) as exc:
+                # Slow, unreachable or an unreadable reply: try the next model while time allows.
                 last_error = RuntimeError(f"{model}: {type(exc).__name__}")
                 continue
     raise last_error or RuntimeError("Gemini failed")
