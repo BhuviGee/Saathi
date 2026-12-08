@@ -242,8 +242,8 @@ def test_tool_kinds_have_their_data():
     assert len(nb["tools"]) >= 19
 
 
-def _scene_variant(key, text):
-    sc = notebook.load()["scenes"]["work"][key]
+def _scene_variant(key, text, scene="work"):
+    sc = notebook.load()["scenes"][scene][key]
     lower = text.lower()
     for i, v in enumerate(sc.get("variants", [])):
         if any(notebook._matches(w.lower(), lower) for w in v["words"]):
@@ -261,13 +261,30 @@ def test_demo_scene_picks_the_specific_replies():
 
 
 def test_scene_lines_complete_in_both_languages():
-    sc = notebook.load()["scenes"]["work"]
-    for key in ("reflect1", "reflect2"):
-        for v in sc[key]["variants"] + [sc[key]["default"]]:
-            assert v["hi"] and v["en"]
-    for key in ("explore1", "offer", "after_tool", "after_tool_reflect", "summary", "small_step"):
-        assert sc[key]["hi"] and sc[key]["en"], key
-    assert all(t in notebook.load()["tools"] for t in sc["tools"])
+    for name in ("work", "relationship"):
+        sc = notebook.load()["scenes"][name]
+        for key in ("reflect1", "reflect2"):
+            for v in sc[key]["variants"] + [sc[key]["default"]]:
+                assert v["hi"] and v["en"]
+        for key in ("explore1", "offer", "after_tool", "after_tool_reflect", "summary", "small_step"):
+            assert sc[key]["hi"] and sc[key]["en"], key
+        assert all(t in notebook.load()["tools"] for t in sc["tools"])
+
+
+def test_relationship_scene_matches_the_finale_demo_line():
+    sc = notebook.load()["scenes"]["relationship"]
+    demo = "Mera boyfriend kal se mere messages ka reply nahi kar raha. Mujhe lagta hai woh mujhse bore ho gaya hai."
+    demo_hi = "मेरा बॉयफ्रेंड कल से मेरे मैसेज का रिप्लाई नहीं कर रहा। मुझे लगता है वो मुझसे बोर हो गया है।"
+    for text in (demo, demo_hi):
+        assert any(notebook._matches(w.lower(), text.lower()) for w in sc["trigger"])
+        assert _scene_variant("reflect1", text, "relationship") == 0  # the "lost interest" line
+    assert _scene_variant("reflect1", "my girlfriend hasn't replied since yesterday", "relationship") == 1
+    assert _scene_variant("reflect1", "kal humara bahut jhagda hua", "relationship") == 2
+    assert _scene_variant("reflect2", "pata nahi kya hua", "relationship") == 1
+    assert _scene_variant("reflect2", "darr lagta hai main use kho dungi", "relationship") == 2
+    # The work scene still wins for work messages.
+    work = notebook.load()["scenes"]["work"]
+    assert any(notebook._matches(w.lower(), "boss roz deadline badha deta hai") for w in work["trigger"])
 
 
 # ---------- Sarvam speech to text and guided Gemini (29 Nov) ----------
@@ -351,14 +368,67 @@ def test_gemini_tries_backup_model_when_busy(monkeypatch):
     def handler(request):
         model = request.url.path.split("/")[-1].split(":")[0]
         seen.append(model)
-        if model == "gemini-flash-latest":
+        if model == "gemini-flash-lite-latest":
             return httpx.Response(503, json={})
         return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '{"text": "ठीक है", "feeling": "burnout"}'}]}}]})
+
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    out = asyncio.run(gemini.ask("reflect", "office", "hi", [], "zoya", "f", "woman"))
+    assert out["text"] == "ठीक है" and seen[:2] == ["gemini-flash-lite-latest", "gemini-flash-latest"]
+
+
+def test_gemini_asks_for_quick_replies_and_retries_without_thinking(monkeypatch):
+    import asyncio
+    import json as _json
+    import httpx
+    from app import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    bodies = []
+
+    def handler(request):
+        body = _json.loads(request.content)
+        bodies.append(body)
+        if "thinkingConfig" in body["generationConfig"]:
+            return httpx.Response(400, json={})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '{"text": "ठीक है", "feeling": "general"}'}]}}]})
 
     real = httpx.AsyncClient
     monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     out = asyncio.run(gemini.ask("reflect", "office", "hi", [], "zoya", "f", "woman"))
-    assert out["text"] == "ठीक है" and seen[:2] == ["gemini-flash-latest", "gemini-flash-lite-latest"]
+    assert out["text"] == "ठीक है"
+    assert bodies[0]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "minimal"}
+    assert bodies[0]["generationConfig"]["maxOutputTokens"] == gemini.MAX_OUTPUT_TOKENS
+    assert "thinkingConfig" not in bodies[1]["generationConfig"]
+    assert gemini.thinking_config("gemini-2.5-flash") == {"thinkingBudget": 0}
+
+
+def test_gemini_gives_up_within_time_budget(monkeypatch):
+    import asyncio
+    import time
+    import httpx
+    from app import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(gemini, "TOTAL_BUDGET", 2.0)
+    monkeypatch.setattr(gemini, "PER_MODEL_TIMEOUT", 0.5)
+
+    async def slow(request):
+        await asyncio.sleep(5)
+        return httpx.Response(200, json={})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(slow), **kw))
+    start = time.monotonic()
+    try:
+        asyncio.run(gemini.ask("reflect", "office", "hi", [], "zoya", "f", "woman"))
+        raised = False
+    except Exception:
+        raised = True
+    assert raised and time.monotonic() - start < 3.0
 
 
 def test_after_stage_works_without_key_and_has_no_question_in_prompt():
@@ -403,3 +473,29 @@ def test_wrong_language_reply_falls_back(monkeypatch):
     except Exception:
         raised = True
     assert raised  # every model answered in English, so the app uses its Hindi notebook instead
+
+
+# ---------- Decision helper (7 Dec) ----------
+def test_decision_helper_exists_in_both_languages():
+    nb = notebook.load()
+    tool = nb["tools"]["think_through"]
+    assert tool["kind"] == "write" and len(tool["steps"]["hi"]) == len(tool["steps"]["en"]) == 5
+    assert nb["lines"]["offer_decide"]["hi"] and nb["lines"]["offer_decide"]["en"]
+
+
+def test_decision_words_catch_hinglish_hindi_and_english():
+    words = notebook.load()["decision_words"]
+
+    def hit(text):
+        return any(notebook._matches(w.lower(), text.lower()) for w in words)
+
+    assert hit("Samajh nahi aa raha kya karun, job chhod du ya nahi")
+    assert hit("मुझे समझ नहीं आ रहा कि क्या करूँ")
+    assert hit("Should I move to Bangalore for this role?")
+    assert not hit("Mera boyfriend kal se reply nahi kar raha")
+
+
+def test_prompt_says_never_decide_for_them():
+    from app import gemini
+
+    assert "never decide for them" in gemini.RULES
