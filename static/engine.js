@@ -127,6 +127,12 @@
     return fill(block(feeling).small_step[lang2(lang)], "f", userGender);
   }
 
+  // Does the person seem to face a decision? ("should I", "kya karun", "फ़ैसला")
+  function isDecision(text) {
+    const lower = (text || "").toLowerCase();
+    return (NB.decision_words || []).some((w) => matches(w.toLowerCase(), lower));
+  }
+
   // ---------- Demo scenes: hand-written flows for one story ----------
   function sceneFor(text, topic) {
     const lower = (text || "").toLowerCase();
@@ -156,6 +162,7 @@
 
   window.SaathiEngine = {
     afterToolReflect,
+    isDecision,
     sceneFor,
     sceneLine, fill, crisisLevel, detectFeelings, toolsFor, tool, turn, line, smallStep, NB };
 })();

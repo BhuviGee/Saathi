@@ -77,6 +77,9 @@
       micDenied: "माइक उपलब्ध नहीं है। ब्राउज़र में माइक की अनुमति दें, या लिखकर बात करें।",
       otherLang: "क्या हम हिंदी या हिंग्लिश में बात करें?",
       thinking: "{name} सोच {raha} है",
+      thinkThrough: "किसी फ़ैसले पर सोचना है?",
+      thinkNow: "हाँ, सोचकर देखें",
+      stillThinking: "बस एक पल, {name} आपकी बात ध्यान से समझ {raha} है",
       fixIt: "ठीक करें",
       save: "सेव करें",
       yes: "हाँ, सही",
@@ -212,6 +215,9 @@
       micDenied: "Microphone is not available. Allow mic access in your browser, or type instead.",
       otherLang: "Shall we continue in Hindi or Hinglish?",
       thinking: "{name} is thinking",
+      thinkThrough: "Facing a decision? Think it through",
+      thinkNow: "Yes, let's think it through",
+      stillThinking: "Just a moment, {name} is taking your words in",
       fixIt: "Fix it",
       save: "Save",
       yes: "Yes",
@@ -602,7 +608,12 @@
     setMark(m, "thinking", persona().tint);
     row.appendChild(m);
     const bubble = el("div", "bubble typing");
-    bubble.appendChild(el("span", "typing-label", fillT("thinking", { name: personaName(persona()) })));
+    const label = el("span", "typing-label", fillT("thinking", { name: personaName(persona()) }));
+    bubble.appendChild(label);
+    // A long wait feels broken: after 4 seconds, reassure that Saathi is still with them.
+    const later = setTimeout(() => {
+      label.textContent = fillT("stillThinking", { name: personaName(persona()) });
+    }, 4000);
     const dots = el("span", "dots");
     dots.append(el("i"), el("i"), el("i"));
     bubble.appendChild(dots);
@@ -612,6 +623,7 @@
     scrollDown();
     return {
       remove() {
+        clearTimeout(later);
         row.remove();
         setMark($("headerMark"), "idle", persona().tint);
       },
@@ -762,6 +774,8 @@
       scene: null,
       sceneStep: 0,
       sceneExplored: false,
+      decision: false,
+      decisionOffered: false,
       chosenStep: null,
       history: [],
     };
@@ -808,6 +822,7 @@
     conv.sinceOffer += 1;
     conv.lastUser = text;
     conv.allUser.push(text);
+    if (E.isDecision(text)) conv.decision = true;
     // Demo scene: a hand-written flow when the first message matches its story.
     // With a Gemini key, Gemini follows the same steps in its own words.
     if (!conv.scene && conv.turns === 1) conv.scene = E.sceneFor(text, conv.topic);
@@ -892,6 +907,25 @@
     conv.stage = "offer";
     conv.offers += 1;
     const last = final || conv.offers >= 2;
+    // They seem to face a decision: offer to think it through together first.
+    if (conv.decision && !conv.toolsDone.includes("think_through") && !conv.decisionOffered) {
+      conv.decisionOffered = true;
+      botRow(E.line("offer_decide", state.lang, pg(), ug()));
+      actionsRow([
+        [t("thinkNow"), runDecision, "chip"],
+        [t("tryExercise"), showTools, "chip ghost"],
+        [
+          t("keepTalking"),
+          () => {
+            conv.confirmed = 0;
+            conv.sinceOffer = 0;
+            explore();
+          },
+          "chip ghost",
+        ],
+      ]);
+      return;
+    }
     if (conv.scene && conv.offers === 1) botRow(E.sceneLine(conv.scene, "offer", conv.lastUser, state.lang, pg(), ug()).text);
     else botRow(E.line(last && conv.offers > 1 ? "offer_again" : "offer", state.lang, pg(), ug()));
     const buttons = [[t("tryExercise"), showTools, "chip"]];
@@ -941,6 +975,15 @@
     ]);
   }
 
+  // "Think it through": a decision helper, offered whatever the topic.
+  function runDecision() {
+    const tool = E.tool("think_through", state.lang, pg(), ug());
+    runTool(tool, (chosen) => {
+      if (chosen) conv.chosenStep = chosen;
+      afterTool(tool.id);
+    });
+  }
+
   function pickTools() {
     const fallback = ["breathing", "self_compassion", "grounding", "gratitude", "making_room", "bhramari"];
     const ids = conv.scene
@@ -948,7 +991,8 @@
       : E.NB.feelings[conv.feeling]
         ? E.NB.feelings[conv.feeling].tools
         : E.NB.general.tools;
-    const pool = [...ids, ...fallback].filter((id, i, arr) => arr.indexOf(id) === i && !conv.toolsDone.includes(id));
+    const first = conv.decision ? ["think_through"] : [];
+    const pool = [...first, ...ids, ...fallback].filter((id, i, arr) => arr.indexOf(id) === i && !conv.toolsDone.includes(id));
     return pool.slice(0, 2).map((id) => E.tool(id, state.lang, pg(), ug()));
   }
 
@@ -997,7 +1041,9 @@
       row.appendChild(later);
     }
     msgs().appendChild(row);
-    actionsRow([[t("skipBoth"), closeSession, "chip ghost"]]);
+    const extra = [];
+    if (tool.id !== "think_through" && !conv.toolsDone.includes("think_through")) extra.push([t("thinkThrough"), runDecision, "chip ghost"]);
+    actionsRow([...extra, [t("skipBoth"), closeSession, "chip ghost"]]);
     scrollDown();
   }
 
