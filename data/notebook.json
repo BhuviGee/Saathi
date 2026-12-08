@@ -378,6 +378,10 @@
     "tomorrow_added": {
       "hi": "बढ़िया, यह कल के लिए आपके छोटे कदमों में जुड़ गया। चाहें तो अभी वाला अभ्यास भी कर सकते हैं।",
       "en": "Good, that's in your small steps for tomorrow. You can still try the one for right now."
+    },
+    "offer_decide": {
+      "hi": "लगता है इसमें एक फ़ैसला भी छुपा है। क्या हम उसे साथ मिलकर सोचें? फ़ैसला आपका ही रहेगा।",
+      "en": "It sounds like there's a decision in this too. Shall we think it through together? The decision stays yours."
     }
   },
   "general": {
@@ -2209,6 +2213,34 @@
           "The job market"
         ]
       }
+    },
+    "think_through": {
+      "kind": "write",
+      "minutes": 4,
+      "title": {
+        "hi": "फ़ैसला सोचकर देखें",
+        "en": "Think it through"
+      },
+      "why": {
+        "hi": "जब मन उलझा हो, तो रास्तों को लिखकर देखने से तस्वीर साफ़ होती है। फ़ैसला आपका ही रहेगा।",
+        "en": "When your mind feels tangled, writing out the options makes the picture clearer. The decision stays yours."
+      },
+      "steps": {
+        "hi": [
+          "आप किस फ़ैसले को लेकर उलझन में हैं? एक लाइन में लिखिए।",
+          "आपके सामने कौन कौन से रास्ते हैं? कम से कम दो लिखिए। कुछ न करना भी एक रास्ता है।",
+          "हर रास्ते का सबसे अच्छा और सबसे मुश्किल हिस्सा क्या है?",
+          "इस फ़ैसले में आपके लिए सबसे ज़्यादा क्या मायने रखता है?",
+          "अगर कोई करीबी दोस्त यही उलझन लेकर आता, तो आप उससे क्या कहते?"
+        ],
+        "en": [
+          "What decision are you stuck on? Write it in one line.",
+          "What are your options? Write at least two. Doing nothing is an option too.",
+          "For each option, what is the best part and the hardest part?",
+          "What matters most to you in this decision?",
+          "If a close friend brought you this same dilemma, what would you tell them?"
+        ]
+      }
     }
   },
   "crisis": {
@@ -2546,6 +2578,356 @@
         "hi": "कल 20 मिनट निकालकर अपना CV अपडेट करना शुरू कीजिए, बस शुरुआत।",
         "en": "Tomorrow, take 20 minutes to start updating your CV, just a start."
       }
+    },
+    "relationship": {
+      "about": "Hand-written demo flow for relationship worries, built around the finale demo: a partner who has stopped replying. Used when the AI is slow or no AI key is set, and the first message is about a partner or relationship.",
+      "topics": [
+        "breakup"
+      ],
+      "trigger": [
+        "boyfriend",
+        "girlfriend",
+        "bf",
+        "gf",
+        "partner",
+        "husband",
+        "wife",
+        "pati",
+        "patni",
+        "crush",
+        "fiance",
+        "fiancé",
+        "relationship",
+        "rishta",
+        "breakup",
+        "break up",
+        "jhagda",
+        "jhagra",
+        "ladai",
+        "fight",
+        "बॉयफ्रेंड",
+        "गर्लफ्रेंड",
+        "पार्टनर",
+        "पति",
+        "पत्नी",
+        "मंगेतर",
+        "रिश्ता",
+        "रिश्ते",
+        "ब्रेकअप",
+        "झगड़ा",
+        "लड़ाई",
+        "reply",
+        "replied",
+        "replying",
+        "message",
+        "messages",
+        "msg",
+        "msgs",
+        "text",
+        "texts",
+        "texting",
+        "seen",
+        "blue tick",
+        "ghost",
+        "ghosted",
+        "ghosting",
+        "ignore",
+        "ignoring",
+        "ignored",
+        "left on read",
+        "call nahi",
+        "phone nahi",
+        "jawab nahi",
+        "baat nahi",
+        "रिप्लाई",
+        "मैसेज",
+        "जवाब नहीं",
+        "बात नहीं",
+        "इग्नोर",
+        "फ़ोन नहीं",
+        "फोन नहीं"
+      ],
+      "reflect1": {
+        "variants": [
+          {
+            "words": [
+              "bore",
+              "bored",
+              "boring",
+              "ub gaya",
+              "ub gayi",
+              "oob",
+              "interest",
+              "pyaar kam",
+              "pyar kam",
+              "lost interest",
+              "doesn't care",
+              "bothered",
+              "बोर",
+              "ऊब",
+              "दिलचस्पी",
+              "प्यार कम"
+            ],
+            "hi": "लगता है उनकी चुप्पी से मन में यह डर बैठ गया है कि शायद अब उनकी दिलचस्पी कम हो गई है। यह डर बहुत चुभता है। क्या मैंने सही समझा?",
+            "en": "It sounds like their silence has planted a fear that maybe they've lost interest in you. That fear really stings. Did I get that right?"
+          },
+          {
+            "words": [
+              "reply",
+              "replied",
+              "replying",
+              "message",
+              "messages",
+              "msg",
+              "msgs",
+              "text",
+              "texts",
+              "texting",
+              "seen",
+              "blue tick",
+              "ghost",
+              "ghosted",
+              "ghosting",
+              "ignore",
+              "ignoring",
+              "ignored",
+              "left on read",
+              "call nahi",
+              "phone nahi",
+              "jawab nahi",
+              "baat nahi",
+              "रिप्लाई",
+              "मैसेज",
+              "जवाब नहीं",
+              "बात नहीं",
+              "इग्नोर",
+              "फ़ोन नहीं",
+              "फोन नहीं"
+            ],
+            "hi": "जब कोई अपना अचानक जवाब देना बंद कर दे, तो मन हर तरह की कहानियाँ बनाने लगता है, और सबसे बुरी कहानी सबसे सच्ची लगने लगती है। लगता है आप इसी बेचैनी में हैं। क्या मैंने सही समझा?",
+            "en": "When someone close suddenly stops replying, the mind starts writing all kinds of stories, and the worst one starts to feel the most true. It sounds like you're caught in that restlessness. Did I get that right?"
+          },
+          {
+            "words": [
+              "jhagda",
+              "jhagra",
+              "ladai",
+              "fight",
+              "fought",
+              "argument",
+              "gussa",
+              "angry",
+              "झगड़ा",
+              "लड़ाई",
+              "गुस्सा",
+              "बहस"
+            ],
+            "hi": "लगता है उस झगड़े के बाद से मन बेचैन है: कही गई बातें बार बार याद आ रही हैं, और समझ नहीं आ रहा कि अब क्या करें। क्या मैंने सही समझा?",
+            "en": "It sounds like your mind hasn't settled since that fight: the words keep replaying, and you're not sure what to do now. Did I get that right?"
+          },
+          {
+            "words": [
+              "breakup",
+              "break up",
+              "broke up",
+              "chhod diya",
+              "chod diya",
+              "chhod di",
+              "khatam",
+              "ended",
+              "ब्रेकअप",
+              "छोड़ दिया",
+              "छोड़ दी",
+              "ख़त्म",
+              "खत्म"
+            ],
+            "hi": "लगता है रिश्ता टूटने का दर्द अभी बहुत ताज़ा है, और उनके बिना दिन ख़ाली से लग रहे हैं। क्या मैंने सही समझा?",
+            "en": "It sounds like the pain of the break-up is still very fresh, and the days feel empty without them. Did I get that right?"
+          }
+        ],
+        "default": {
+          "hi": "लगता है इस रिश्ते में कुछ ऐसा चल रहा है जो आपको अंदर से परेशान कर रहा है, और आप इसे अकेले सँभाल {rahe} हैं। क्या मैंने सही समझा?",
+          "en": "It sounds like something in this relationship is troubling you deep inside, and you're carrying it alone. Did I get that right?"
+        }
+      },
+      "explore1": {
+        "hi": "इसमें सबसे ज़्यादा क्या चुभ रहा है: उनकी चुप्पी, यह न जानना कि क्या हुआ, या यह डर कि रिश्ता बदल रहा है?",
+        "en": "What hurts most here: their silence, not knowing what happened, or the fear that the relationship is changing?"
+      },
+      "reflect2": {
+        "variants": [
+          {
+            "words": [
+              "meri galti",
+              "meri hi galti",
+              "my fault",
+              "main hi",
+              "good enough",
+              "kami",
+              "mujh mein",
+              "not enough",
+              "मेरी गलती",
+              "मेरी ग़लती",
+              "कमी",
+              "मुझमें",
+              "मुझ में"
+            ],
+            "hi": "लगता है मन बार बार ख़ुद को ही दोष दे रहा है, जैसे कमी आप में ही हो। यह बोझ बहुत भारी होता है। क्या ऐसा है?",
+            "en": "It sounds like your mind keeps blaming you, as if the problem must be you. That's a very heavy thing to carry. Is that right?"
+          },
+          {
+            "words": [
+              "pata nahi",
+              "pata hi nahi",
+              "samajh nahi",
+              "kya hua",
+              "kyun",
+              "kyon",
+              "why",
+              "not knowing",
+              "don't know",
+              "dont know",
+              "पता नहीं",
+              "समझ नहीं",
+              "क्या हुआ",
+              "क्यों"
+            ],
+            "hi": "तो सबसे भारी है यह न जानना कि असल में क्या हुआ। जब जवाब नहीं मिलता, तो मन ख़ाली जगह को डर से भर देता है। क्या ऐसा है?",
+            "en": "So the heaviest part is not knowing what really happened. When there's no answer, the mind fills the gap with fear. Is that right?"
+          },
+          {
+            "words": [
+              "darr",
+              "dar",
+              "fear",
+              "scared",
+              "afraid",
+              "lose",
+              "losing",
+              "kho",
+              "badal",
+              "change",
+              "changing",
+              "chhod de",
+              "छोड़ दे",
+              "डर",
+              "खो",
+              "बदल"
+            ],
+            "hi": "लगता है अंदर कहीं यह डर है कि आप उन्हें खो देंगे, और यह डर हर ख़ामोश घंटे के साथ बड़ा होता जा रहा है। क्या मैं सही हूँ?",
+            "en": "It sounds like somewhere inside there's a fear of losing them, and it grows with every silent hour. Am I right?"
+          },
+          {
+            "words": [
+              "reply",
+              "replied",
+              "replying",
+              "message",
+              "messages",
+              "msg",
+              "msgs",
+              "text",
+              "texts",
+              "texting",
+              "seen",
+              "blue tick",
+              "ghost",
+              "ghosted",
+              "ghosting",
+              "ignore",
+              "ignoring",
+              "ignored",
+              "left on read",
+              "call nahi",
+              "phone nahi",
+              "jawab nahi",
+              "baat nahi",
+              "रिप्लाई",
+              "मैसेज",
+              "जवाब नहीं",
+              "बात नहीं",
+              "इग्नोर",
+              "फ़ोन नहीं",
+              "फोन नहीं",
+              "chuppi",
+              "silence",
+              "चुप्पी",
+              "ख़ामोशी",
+              "खामोशी"
+            ],
+            "hi": "लगता है उनकी चुप्पी सबसे ज़्यादा चुभ रही है, क्योंकि उसमें कोई जवाब नहीं, सिर्फ़ इंतज़ार है। क्या ऐसा है?",
+            "en": "It sounds like their silence hurts most, because there's no answer in it, only waiting. Is that right?"
+          }
+        ],
+        "default": {
+          "hi": "\"{echo}\", सुनकर लगता है कि यह बात आप काफ़ी समय से मन में लिए हुए हैं, और इसे किसी से खुलकर कहा नहीं। क्या ऐसा है?",
+          "en": "\"{echo}\". It sounds like you've been holding this inside for a while, and haven't said it openly to anyone. Is that right?"
+        }
+      },
+      "offer": {
+        "hi": "जब किसी और का जवाब हमारे हाथ में न हो, तो एक छोटा सा अभ्यास मदद करता है: यह अलग करना कि क्या आपके हाथ में है और क्या नहीं। करके देखें?",
+        "en": "When someone else's reply isn't in our hands, a small exercise helps: sorting what's in your hands from what isn't. Shall we try it?"
+      },
+      "tools": [
+        "control_sort",
+        "making_room"
+      ],
+      "after_tool": {
+        "hi": "अब दोनों खाने देखकर कैसा लग रहा है?",
+        "en": "Looking at both columns now, how does it feel?"
+      },
+      "after_tool_reflect": {
+        "hi": "आपने कहा, \"{echo}\"। किसी और का जवाब हमारे हाथ में नहीं होता, पर हम ख़ुद के साथ कैसे पेश आते हैं, वह हमारे हाथ में है।",
+        "en": "You said, \"{echo}\". Someone else's reply isn't in our hands, but how we treat ourselves while we wait is."
+      },
+      "summary": {
+        "hi": "रिश्ते की बेचैनी और जवाब न मिलने की चिंता",
+        "en": "the worry in your relationship and the silence"
+      },
+      "small_step": {
+        "hi": "कल एक घंटा फ़ोन से दूर अपने लिए कुछ कीजिए: टहलना, या किसी दोस्त से मिलना या बात करना।",
+        "en": "Tomorrow, spend one hour away from your phone doing something for yourself: a walk, or meeting or calling a friend."
+      }
     }
-  }
+  },
+  "decision_words": [
+    "should i",
+    "shall i",
+    "decide",
+    "deciding",
+    "decision",
+    "choose",
+    "choosing",
+    "choice",
+    "dilemma",
+    "confused between",
+    "options",
+    "whether to",
+    "quit or",
+    "kya karun",
+    "kya karoon",
+    "kya karu",
+    "kya karoo",
+    "faisla",
+    "faisala",
+    "chunu",
+    "chunoon",
+    "kaunsa",
+    "konsa",
+    "ya phir",
+    "chhod du",
+    "chod du",
+    "chhod doon",
+    "क्या करूँ",
+    "क्या करूं",
+    "फ़ैसला",
+    "फैसला",
+    "चुनूँ",
+    "चुनूं",
+    "कौन सा",
+    "या फिर",
+    "छोड़ दूँ",
+    "छोड़ दूं",
+    "तय नहीं"
+  ]
 }
