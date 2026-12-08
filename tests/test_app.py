@@ -499,3 +499,70 @@ def test_prompt_says_never_decide_for_them():
     from app import gemini
 
     assert "never decide for them" in gemini.RULES
+
+
+# ---------- Voice speed, interrupting, exercise choice (8 Dec) ----------
+def _app_js():
+    from pathlib import Path
+
+    return (Path(__file__).resolve().parent.parent / "static" / "app.js").read_text(encoding="utf-8")
+
+
+def test_voice_speed_defaults_to_1_25_and_can_be_changed():
+    js = _app_js()
+    assert 'store.get("saathi.speed", 1.25)' in js
+    assert "audio.playbackRate = state.speed" in js and "u.rate = state.speed" in js
+    assert "[0.75, 1, 1.25, 1.5]" in js
+
+
+def test_new_message_stops_old_reply_and_answers_latest():
+    js = _app_js()
+    start = js.index("async function handleUser")
+    body = js[start : start + 1500]
+    assert "stopSpeaking();" in body and "conv.pending = { text, row }" in body
+    assert "botRow(res.text, { silent: true })" in js
+
+
+def test_exercises_follow_everything_said():
+    js = _app_js()
+    assert 'E.detectFeelings(conv.allUser.join(" "))' in js
+
+
+def test_bad_request_tries_backup_model_and_logs_reason(monkeypatch):
+    import asyncio
+    import httpx
+    from app import gemini
+
+    calls = []
+
+    def handler(request):
+        model = request.url.path.split("/models/")[1].split(":")[0]
+        calls.append(model)
+        if len(calls) <= 2:
+            return httpx.Response(400, json={"error": {"message": "Invalid value at 'generation_config'"}})
+        body = {"candidates": [{"content": {"parts": [{"text": '{"text": "I hear you.", "feeling": "general"}'}]}}]}
+        return httpx.Response(200, json=body)
+
+    transport = httpx.MockTransport(handler)
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda *a, **k: real(transport=transport))
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    reply = asyncio.run(gemini.ask("reflect", "hello", "en", [], None, "f", "neutral"))
+    assert reply["text"] == "I hear you." and len(set(calls)) == 2
+
+
+def test_bad_key_stops_early_with_google_reason(monkeypatch):
+    import asyncio
+    import httpx
+    import pytest
+    from app import gemini
+
+    def handler(request):
+        return httpx.Response(400, json={"error": {"message": "API key not valid. Please pass a valid API key."}})
+
+    transport = httpx.MockTransport(handler)
+    real = httpx.AsyncClient
+    monkeypatch.setattr(gemini.httpx, "AsyncClient", lambda *a, **k: real(transport=transport))
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    with pytest.raises(RuntimeError, match="API key not valid"):
+        asyncio.run(gemini.ask("reflect", "hello", "en", [], None, "f", "neutral"))
