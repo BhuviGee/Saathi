@@ -18,9 +18,10 @@ from .notebook import load
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 # The fastest model goes first: short, warm replies don't need the bigger models.
-DEFAULT_MODEL = "gemini-flash-lite-latest"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 # If the chosen model is busy (503) or rate limited (429), try these next.
-BACKUP_MODELS = ["gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+# (Gemini 2.5 now only works for keys that used it before, so it comes last.)
+BACKUP_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite"]
 RETRY_STATUS = {429, 500, 503, 504}
 # Speed limits: wait at most this long for one model, and this long in total,
 # before giving up and using the built-in reply. A long silence feels broken.
@@ -149,7 +150,7 @@ async def ask(stage: str, message: str, lang: str, history: list, persona_id: st
         "contents": contents,
     }
     models = [model_name()] + [m for m in BACKUP_MODELS if m != model_name()]
-    last_error: Exception | None = None
+    errors: list[str] = []
     deadline = time.monotonic() + min(timeout, TOTAL_BUDGET)
     async with httpx.AsyncClient() as client:
         for model in models:
@@ -182,24 +183,32 @@ async def ask(stage: str, message: str, lang: str, history: list, persona_id: st
                         reason = str(resp.json().get("error", {}).get("message", ""))[:200]
                     except ValueError:
                         reason = resp.text[:200]
-                    last_error = RuntimeError(f"{model}: 400 {reason}")
+                    errors.append(f"{model}: 400 {reason}")
                     if "api key" in reason.lower():
                         break
                     continue
                 if resp.status_code in RETRY_STATUS or resp.status_code == 404:
                     # Busy, rate limited or model not found: try the next model.
-                    last_error = httpx.HTTPStatusError(f"{model}: {resp.status_code}", request=resp.request, response=resp)
+                    errors.append(f"{model}: {resp.status_code}")
                     continue
-                resp.raise_for_status()
+                if resp.status_code != 200:
+                    # 401/403 and the like: the key or the account, so other models won't help.
+                    try:
+                        reason = str(resp.json().get("error", {}).get("message", ""))[:200]
+                    except ValueError:
+                        reason = resp.text[:200]
+                    errors.append(f"{model}: {resp.status_code} {reason}")
+                    break
                 data = resp.json()
                 reply = parse_reply(data["candidates"][0]["content"]["parts"][0]["text"])
                 if not right_script(reply["text"], lang):
                     # Answered in the wrong language: try the next model, then fall back to the notebook.
-                    last_error = ValueError(f"{model}: reply not in {lang}")
+                    errors.append(f"{model}: reply not in {lang}")
                     continue
                 return reply
             except (httpx.TimeoutException, httpx.TransportError, asyncio.TimeoutError, KeyError, IndexError, ValueError) as exc:
                 # Slow, unreachable or an unreadable reply: try the next model while time allows.
-                last_error = RuntimeError(f"{model}: {type(exc).__name__}")
+                errors.append(f"{model}: {type(exc).__name__}")
                 continue
-    raise last_error or RuntimeError("Gemini failed")
+    # Every model tried, and why each failed, so the log shows the full picture.
+    raise RuntimeError(" | ".join(errors) or "Gemini failed: no time left")
