@@ -566,3 +566,40 @@ def test_bad_key_stops_early_with_google_reason(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test")
     with pytest.raises(RuntimeError, match="API key not valid"):
         asyncio.run(gemini.ask("reflect", "hello", "en", [], None, "f", "neutral"))
+
+
+# ---------- Two companions per gender (9 Dec) ----------
+def test_two_companions_each_with_a_female_and_male_name():
+    nb = notebook.load()
+    choices = nb["persona_choices"]
+    assert len(choices) == 2
+    for pid in choices:
+        p = nb["personas"][pid]
+        assert p["names"]["f"] and p["names"]["m"] and p["names_hi"]["f"] and p["names_hi"]["m"]
+    # Between them, every topic on the topic screen has a suggested companion.
+    topics = [t["id"] for t in nb["topics"]]
+    covered = set(nb["personas"][choices[0]]["focus"]) | set(nb["personas"][choices[1]]["focus"])
+    assert set(topics) <= covered
+
+
+def test_companion_gender_matches_user_and_defaults_to_female():
+    js = _app_js()
+    assert 'draft.personaGender = draft.gender === "man" ? "m" : "f";' in js
+    assert '["neutral", "Prefer not to say"]' in js and '"other"' not in js.split("genders:")[2][:120]
+
+
+
+# ---------- Five simple topics (9 Dec) ----------
+def test_five_topics_backed_by_survey():
+    nb = notebook.load()
+    assert [t["label"]["en"] for t in nb["topics"]] == ["Love", "Family", "Work/Money", "Studies", "Stress/Loneliness"]
+    for t in nb["topics"]:
+        assert t["label"]["hi"]
+        assert t["feeling"] is None or t["feeling"] in nb["feelings"]
+
+
+def test_quick_tap_or_interrupted_hold_keeps_listening():
+    js = _app_js()
+    assert 'mic.addEventListener("pointercancel", releaseMic)' in js
+    assert "if (held < 1.5 && !rec.cancel) return enterTapMode();" in js
+    assert 'toast(t("micReady"))' in js
