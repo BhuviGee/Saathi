@@ -111,18 +111,25 @@
         "m": "मानव"
       },
       "focus": [
+        "love",
         "family",
-        "breakup"
+        "stress",
+        "breakup",
+        "anxiety",
+        "sleep",
+        "grief",
+        "sadness",
+        "overthinking"
       ],
       "focus_label": {
-        "hi": "रिश्ते, परिवार",
-        "en": "Relationships, family"
+        "hi": "रिश्ते, परिवार, चिंता",
+        "en": "Relationships, family, worry"
       },
-      "tone": "Warm and patient, like a caring older sibling. Notices the feelings behind family expectations.",
+      "tone": "Warm and patient, like a caring older sibling. Calm and unhurried: good at slowing down a racing mind and sitting with sadness without rushing.",
       "tint": "#c75b8a",
       "bio": {
-        "hi": "रिश्तों, परिवार और शादी के दबाव में धैर्य से सुनने {pwala} साथी, जैसे घर का कोई समझदार बड़ा भाई या बहन।",
-        "en": "A patient listener for relationships, family and marriage pressure, like a wise older sibling."
+        "hi": "स्नेही और धैर्यवान। रिश्तों, परिवार के दबाव, चिंता और उदास दिनों में धैर्य से सुनने {pwala} साथी, जैसे घर का कोई समझदार बड़ा भाई या बहन।",
+        "en": "Warm and gentle. A patient listener for relationships, family pressure, worry and sad days, like a wise older sibling."
       }
     },
     "arjun": {
@@ -183,19 +190,25 @@
         "m": "रोहन"
       },
       "focus": [
-        "lonely",
+        "work",
+        "studies",
+        "exams",
         "burnout",
-        "stress"
+        "money",
+        "stress",
+        "selfworth",
+        "anger",
+        "lonely"
       ],
       "focus_label": {
-        "hi": "अकेलापन, काम",
-        "en": "Loneliness, work"
+        "hi": "काम, पढ़ाई, पैसा, अकेलापन",
+        "en": "Work, studies, money, loneliness"
       },
-      "tone": "Friendly and down to earth, like a good friend after work. Uses easy Hinglish.",
+      "tone": "Friendly and down to earth, like a good friend after work. Uses easy Hinglish and helps break big pressure into one small next step.",
       "tint": "#3b6fc4",
       "bio": {
-        "hi": "अकेलेपन और काम की थकान में दोस्त की तरह बात करने {pwala} साथी, आसान हिंग्लिश में।",
-        "en": "A friendly, down to earth companion for loneliness and work stress, in easy Hinglish."
+        "hi": "दोस्ताना और व्यावहारिक। काम के तनाव, पढ़ाई, पैसों की चिंता और अकेलेपन पर दोस्त की तरह आसान हिंग्लिश में बात करने {pwala} साथी, जो छोटा अगला कदम ढूँढने में मदद करे।",
+        "en": "Friendly and practical. Talks like a good friend about work stress, exams, money worries and loneliness, in easy Hinglish, and helps you find one small next step."
       }
     },
     "zoya": {
@@ -228,73 +241,43 @@
   },
   "topics": [
     {
+      "id": "love",
+      "feeling": null,
+      "label": {
+        "hi": "प्यार",
+        "en": "Love"
+      }
+    },
+    {
       "id": "family",
+      "feeling": "family",
       "label": {
-        "hi": "घर और शादी का दबाव",
-        "en": "Family and marriage"
+        "hi": "परिवार",
+        "en": "Family"
       }
     },
     {
-      "id": "breakup",
+      "id": "work",
+      "feeling": "stress",
       "label": {
-        "hi": "रिश्ता या दिल टूटना",
-        "en": "Relationship or breakup"
+        "hi": "काम/पैसा",
+        "en": "Work/Money"
       }
     },
     {
-      "id": "exams",
+      "id": "studies",
+      "feeling": "exams",
       "label": {
-        "hi": "परीक्षा और करियर",
-        "en": "Exams and career"
+        "hi": "पढ़ाई",
+        "en": "Studies"
       }
     },
     {
-      "id": "burnout",
+      "id": "stress",
+      "feeling": "stress",
       "label": {
-        "hi": "काम और थकान",
-        "en": "Work and burnout"
-      }
-    },
-    {
-      "id": "lonely",
-      "label": {
-        "hi": "अकेलापन",
-        "en": "Loneliness"
-      }
-    },
-    {
-      "id": "anxiety",
-      "label": {
-        "hi": "चिंता, ज़्यादा सोचना",
-        "en": "Anxiety, overthinking"
-      }
-    },
-    {
-      "id": "sleep",
-      "label": {
-        "hi": "नींद",
-        "en": "Sleep"
-      }
-    },
-    {
-      "id": "grief",
-      "label": {
-        "hi": "किसी अपने को खोना",
-        "en": "Grief and loss"
-      }
-    },
-    {
-      "id": "money",
-      "label": {
-        "hi": "पैसों की टेंशन",
-        "en": "Money worries"
-      }
-    },
-    {
-      "id": "general",
-      "label": {
-        "hi": "कुछ और",
-        "en": "Something else"
+        "hi": "तनाव/अकेलापन",
+        "en": "Stress/Loneliness"
       }
     }
   ],
@@ -2401,8 +2384,7 @@
     "work": {
       "about": "Hand-written demo flow for work burnout and job loss. Used when no AI key is set and the first message is about work.",
       "topics": [
-        "burnout",
-        "money"
+        "work"
       ],
       "trigger": [
         "office",
@@ -2582,7 +2564,7 @@
     "relationship": {
       "about": "Hand-written demo flow for relationship worries, built around the finale demo: a partner who has stopped replying. Used when the AI is slow or no AI key is set, and the first message is about a partner or relationship.",
       "topics": [
-        "breakup"
+        "love"
       ],
       "trigger": [
         "boyfriend",
@@ -2929,5 +2911,9 @@
     "छोड़ दूँ",
     "छोड़ दूं",
     "तय नहीं"
+  ],
+  "persona_choices": [
+    "meera",
+    "rohan"
   ]
 }
