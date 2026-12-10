@@ -246,6 +246,10 @@
       "label": {
         "hi": "प्यार",
         "en": "Love"
+      },
+      "sub": {
+        "hi": "रिश्ता, ब्रेकअप, शादी",
+        "en": "Partner, breakup, marriage"
       }
     },
     {
@@ -254,6 +258,10 @@
       "label": {
         "hi": "परिवार",
         "en": "Family"
+      },
+      "sub": {
+        "hi": "माता-पिता, ससुराल, घर",
+        "en": "Parents, in-laws, home"
       }
     },
     {
@@ -262,6 +270,10 @@
       "label": {
         "hi": "काम/पैसा",
         "en": "Work/Money"
+      },
+      "sub": {
+        "hi": "बॉस, थकान, खर्चे",
+        "en": "Boss, burnout, money"
       }
     },
     {
@@ -270,6 +282,10 @@
       "label": {
         "hi": "पढ़ाई",
         "en": "Studies"
+      },
+      "sub": {
+        "hi": "परीक्षा, नतीजे, करियर",
+        "en": "Exams, results, career"
       }
     },
     {
@@ -278,6 +294,10 @@
       "label": {
         "hi": "तनाव/अकेलापन",
         "en": "Stress/Loneliness"
+      },
+      "sub": {
+        "hi": "बेचैनी, नींद, कोई बात करने वाला नहीं",
+        "en": "Worry, sleep, no one to talk to"
       }
     }
   ],
