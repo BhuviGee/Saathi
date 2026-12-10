@@ -127,6 +127,14 @@
     return fill(block(feeling).small_step[lang2(lang)], "f", userGender);
   }
 
+  // A topic on the start screen ("Work/Money") points to a feeling block ("stress").
+  // Old saved topics that are feelings themselves still work.
+  function topicFeeling(topic) {
+    const tp = (NB.topics || []).find((x) => x.id === topic);
+    if (tp) return tp.feeling || null;
+    return NB.feelings[topic] ? topic : null;
+  }
+
   // Does the person seem to face a decision? ("should I", "kya karun", "फ़ैसला")
   function isDecision(text) {
     const lower = (text || "").toLowerCase();
@@ -137,7 +145,8 @@
   function sceneFor(text, topic) {
     const lower = (text || "").toLowerCase();
     for (const [id, sc] of Object.entries(NB.scenes || {})) {
-      if (sc.topics.includes(topic) || sc.trigger.some((w) => matches(w.toLowerCase(), lower))) return id;
+      // Only when their own words match the story: a picked topic alone doesn't start a demo flow.
+      if (sc.trigger.some((w) => matches(w.toLowerCase(), lower))) return id;
     }
     return null;
   }
@@ -163,6 +172,7 @@
   window.SaathiEngine = {
     afterToolReflect,
     isDecision,
+    topicFeeling,
     sceneFor,
     sceneLine, fill, crisisLevel, detectFeelings, toolsFor, tool, turn, line, smallStep, NB };
 })();

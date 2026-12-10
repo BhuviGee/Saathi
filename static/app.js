@@ -24,7 +24,7 @@
       consentTitle: "आपकी बातें निजी हैं",
       consent1: "Saathi एक AI साथी है, डॉक्टर या मनोवैज्ञानिक नहीं। यह कोई बीमारी नहीं बताता और दवा की सलाह नहीं देता।",
       consent2: "इस प्रोटोटाइप में आपकी प्रोफ़ाइल और बातचीत सिर्फ़ इसी डिवाइस पर सेव होती है।",
-      consent3: "AI या Wispr Flow चालू होने पर, जवाब और टेक्स्ट बनाने के लिए आपकी आवाज़ और शब्द उन सेवाओं को भेजे जाते हैं।",
+      consent3: "जवाब बनाने के लिए आपके शब्द Google Gemini को, और आवाज़ को टेक्स्ट में बदलने के लिए Sarvam या Wispr Flow को भेजे जाते हैं। कोई लॉगिन या नाम नहीं माँगा जाता।",
       consent4: "आप कभी भी 'मेरा डेटा मिटाएँ' दबाकर सब कुछ मिटा सकते हैं।",
       consentSafety: "Saathi आपातकालीन सेवा नहीं है। ख़तरे में हों तो टेली-मानस 14416 या 112 पर कॉल करें।",
       continue: "आगे बढ़ें",
@@ -48,6 +48,7 @@
       topicTitle: "आज मन में क्या है?",
       topicSub: "एक चुनिए। बाद में आप कुछ भी कह सकते हैं।",
       personaTitle: "अपना साथी चुनिए",
+      personaSub: "दोनों अच्छे से सुनते हैं, बस बात करने का अंदाज़ अलग है। बाद में कभी भी बदल सकते हैं।",
       voiceFemale: "महिला",
       voiceMale: "पुरुष",
       seeAll: "सभी 5 साथी देखें",
@@ -62,6 +63,9 @@
       tenLeft: "10 सेकंड बाकी",
       cancelled: "रिकॉर्डिंग रद्द",
       tapShort: "बोलने के लिए बटन दबाकर रखें",
+      tapToSend: "बोलिए, फिर भेजने के लिए माइक दोबारा दबाएँ",
+      micReady: "माइक तैयार है। अब बटन दबाकर रखें और बोलें।",
+      cancelRec: "रद्द करें",
       whisper: "धीरे बोल सकते हैं, बस डिवाइस थोड़ा पास रखिए।",
       noisy: "यहाँ शोर है। डिवाइस पास लाकर फिर से कोशिश करें।",
       notHeard: "मैं ठीक से सुन नहीं {paya}। फिर से बोलिए, या लिखकर बताइए।",
@@ -154,7 +158,7 @@
       voiceSpeed: "आवाज़ की रफ़्तार",
       sessionSaved: "बातचीत सेव हो गई",
       ages: [["u18", "18 से कम"], ["18-24", "18 से 24"], ["25-34", "25 से 34"], ["35-49", "35 से 49"], ["50+", "50+"]],
-      genders: [["woman", "महिला"], ["man", "पुरुष"], ["other", "अन्य"], ["neutral", "नहीं बताना"]],
+      genders: [["man", "पुरुष"], ["woman", "महिला"], ["neutral", "नहीं बताना"]],
     },
     en: {
       aiCompanion: "AI companion, not a doctor",
@@ -163,7 +167,7 @@
       consentTitle: "Your conversations are private",
       consent1: "Saathi is an AI companion, not a doctor or psychologist. It doesn't diagnose or advise on medicine.",
       consent2: "In this prototype, your profile and conversations are saved only on this device.",
-      consent3: "When AI or Wispr Flow is switched on, your voice and words are sent to those services to create text and replies.",
+      consent3: "To create replies, your words are sent to Google Gemini, and your voice to Sarvam or Wispr Flow to turn it into text. No login or name is asked for.",
       consent4: "You can erase everything any time with 'Delete my data'.",
       consentSafety: "Saathi is not an emergency service. If you are in danger, call Tele-MANAS 14416 or 112.",
       continue: "Continue",
@@ -187,6 +191,7 @@
       topicTitle: "What's on your mind?",
       topicSub: "Pick one. You can talk about anything later.",
       personaTitle: "Choose a companion",
+      personaSub: "Both listen well, they just talk a little differently. You can change this any time.",
       voiceFemale: "Female",
       voiceMale: "Male",
       seeAll: "See all 5 companions",
@@ -201,6 +206,9 @@
       tenLeft: "10 seconds left",
       cancelled: "Recording cancelled",
       tapShort: "Hold the button to speak",
+      tapToSend: "Speak, then tap the mic again to send",
+      micReady: "Mic is ready. Now hold the button and speak.",
+      cancelRec: "Cancel",
       whisper: "Speak softly, just hold the device closer.",
       noisy: "It's noisy. Bring the device closer and try again.",
       notHeard: "I couldn't quite hear that. Try again, or type it.",
@@ -293,7 +301,7 @@
       voiceSpeed: "Voice speed",
       sessionSaved: "Conversation saved",
       ages: [["u18", "Under 18"], ["18-24", "18 to 24"], ["25-34", "25 to 34"], ["35-49", "35 to 49"], ["50+", "50+"]],
-      genders: [["woman", "Woman"], ["man", "Man"], ["other", "Other"], ["neutral", "Prefer not to say"]],
+      genders: [["man", "Male"], ["woman", "Female"], ["neutral", "Prefer not to say"]],
     },
   };
 
@@ -728,7 +736,7 @@
       stage,
       message: message || "",
       lang: state.lang,
-      topic: conv.topic,
+      topic: E.topicFeeling(conv.topic),
       persona: state.profile.persona,
       persona_gender: pg(),
       user_gender: ug(),
@@ -738,7 +746,7 @@
       history: conv.history.slice(-10).map((h) => ({ role: h.role, text: String(h.text).slice(0, 1900) })),
     };
     const local = () =>
-      E.turn({ stage, message, lang: state.lang, topic: conv.topic, personaGender: pg(), userGender: ug(), used: conv.used, turnNo: Math.max(1, conv.turns), current: conv.feeling });
+      E.turn({ stage, message, lang: state.lang, topic: E.topicFeeling(conv.topic), personaGender: pg(), userGender: ug(), used: conv.used, turnNo: Math.max(1, conv.turns), current: conv.feeling });
     if (window.SAATHI_DEMO) {
       await new Promise((r) => setTimeout(r, 650));
       return local();
@@ -1026,7 +1034,7 @@
   // notebook heard, then everything they've said so far, then the topic they picked.
   function rankedFeelings() {
     const NB = E.NB;
-    return [conv.feeling, ...E.detectFeelings(conv.allUser.join(" ")), conv.topic].filter(
+    return [conv.feeling, ...E.detectFeelings(conv.allUser.join(" ")), E.topicFeeling(conv.topic)].filter(
       (f, i, arr) => f && NB.feelings[f] && f !== "good" && arr.indexOf(f) === i
     );
   }
@@ -1047,7 +1055,7 @@
   function tomorrowStep() {
     return conv.scene
       ? E.sceneLine(conv.scene, "small_step", "", state.lang, pg(), ug()).text
-      : E.smallStep(rankedFeelings()[0] || conv.feeling || conv.topic, state.lang, ug());
+      : E.smallStep(rankedFeelings()[0] || conv.feeling || E.topicFeeling(conv.topic), state.lang, ug());
   }
 
   // Two kinds of help: one exercise to do right now, one small task for tomorrow.
@@ -1101,13 +1109,13 @@
       ? (await new Promise((r) => setTimeout(r, 500)), E.sceneLine(conv.scene, "summary", "", state.lang, pg(), ug()))
       : await getTurn("summary", conv.allUser.join(" \n"));
     typing.remove();
-    const summary = res.crisis ? E.turn({ stage: "summary", message: "", lang: state.lang, topic: conv.topic }).text : res.text;
+    const summary = res.crisis ? E.turn({ stage: "summary", message: "", lang: state.lang, topic: E.topicFeeling(conv.topic) }).text : res.text;
     botRow(E.line("close", state.lang, pg(), ug(), { summary }));
     numberPicker((moodEnd) => {
       state.sessions.push({
         date: new Date().toISOString(),
         summary,
-        feeling: conv.feeling || conv.topic,
+        feeling: conv.feeling || E.topicFeeling(conv.topic) || conv.topic,
         moodStart: conv.moodStart,
         moodEnd,
         persona: state.profile.persona,
@@ -1129,7 +1137,7 @@
       } else {
         const stepText = conv.scene
           ? E.sceneLine(conv.scene, "small_step", "", state.lang, pg(), ug()).text
-          : E.smallStep(rankedFeelings()[0] || conv.feeling || conv.topic, state.lang, ug());
+          : E.smallStep(rankedFeelings()[0] || conv.feeling || E.topicFeeling(conv.topic), state.lang, ug());
         card.appendChild(el("div", "meta", E.line("small_step_offer", state.lang, pg(), ug())));
         card.appendChild(el("p", null, stepText));
         const add = button(t("addStep"), "card-btn", () => {
@@ -1266,6 +1274,7 @@
     // voice can't be understood here, so say so once and offer typing.
     if (!canUnderstandVoice()) return micUnavailable(t("chromeTip"));
     rec.cancel = false;
+    rec.tapMode = false;
     rec.startX = e && e.clientX ? e.clientX : 0;
     rec.startedAt = performance.now();
     rec.released = false;
@@ -1283,13 +1292,22 @@
       $("holdMic").classList.remove("recording");
       return micUnavailable();
     }
-    if (rec.released) return finishRecording();
+    if (rec.released && performance.now() - rec.startedAt > 800) {
+      // The browser asked for mic permission, so the press was lost: no error, just say it's ready.
+      recorder.cancel();
+      rec.active = null;
+      $("holdMic").classList.remove("recording");
+      return toast(t("micReady"));
+    }
     $("recordBar").hidden = false;
     $("levelBars").textContent = "";
     $("recLive").textContent = "";
     $("recHint").textContent = t("swipeCancel");
     $("recHint").classList.remove("warn");
+    $("recCancel").hidden = true;
     setMark($("headerMark"), "listening", persona().tint);
+    // A quick tap (or the phone interrupting the hold): keep listening, tap again to send.
+    if (rec.released) enterTapMode();
     rec.timer = setInterval(() => {
       const sec = (performance.now() - rec.startedAt) / 1000;
       const s = Math.floor(sec);
@@ -1300,6 +1318,26 @@
       }
       if (sec >= MAX_SEC) finishRecording();
     }, 200);
+  }
+
+  function enterTapMode() {
+    rec.tapMode = true;
+    rec.released = false;
+    $("recHint").textContent = t("tapToSend");
+    $("recHint").classList.remove("warn");
+    $("recCancel").hidden = false;
+  }
+
+  // Finger lifted, or the phone took over the touch (a call banner, a system gesture).
+  function releaseMic() {
+    if (!rec.active || rec.tapMode) return;
+    if (!rec.active.ctx) {
+      rec.released = true; // still starting; startRecording decides what to do
+      return;
+    }
+    const held = (performance.now() - rec.startedAt) / 1000;
+    if (held < 1.5 && !rec.cancel) return enterTapMode();
+    finishRecording();
   }
 
   function moveRecording(e) {
@@ -1318,6 +1356,7 @@
     const recorder = rec.active;
     if (!recorder || !recorder.ctx) return; // still starting; startRecording will call us back
     rec.active = null;
+    rec.tapMode = false;
     clearInterval(rec.timer);
     $("holdMic").classList.remove("recording");
     $("recordBar").hidden = true;
@@ -2011,8 +2050,11 @@
   }
 
   // Pick the companion whose focus covers the most selected issues.
+  // Two companions per gender (each has a female and a male name).
+  const personaChoices = () => (NB.persona_choices || Object.keys(NB.personas)).filter((id) => NB.personas[id]);
+
   function bestPersona(topics) {
-    const ids = Object.keys(NB.personas);
+    const ids = personaChoices();
     let best = ids[ids.length - 1];
     let bestScore = -1;
     ids.forEach((id, i) => {
@@ -2034,14 +2076,17 @@
     }
     const specific = draft.topics.filter((x) => x !== "general");
     draft.topic = specific[0] || "general";
-    const id = bestPersona(specific.length ? specific : ["general"]);
-    choosePersona(id, true);
+    // Their own screen: two companions, the best match for their topics first.
+    draft.suggested = bestPersona(specific.length ? specific : ["general"]);
+    draft.showAll = false;
+    renderPersonas();
+    showStep("persona");
   }
 
   function rankedPersonas(topic) {
-    const ids = Object.keys(NB.personas);
+    const ids = personaChoices();
     return ids
-      .map((id, i) => ({ id, score: (NB.personas[id].focus.includes(topic) ? 10 : 0) - i }))
+      .map((id, i) => ({ id, score: (id === draft.suggested ? 100 : 0) + (NB.personas[id].focus.includes(topic) ? 10 : 0) - i }))
       .sort((a, b) => b.score - a.score)
       .map((x) => x.id);
   }
@@ -2051,7 +2096,7 @@
     const list = $("personaList");
     list.textContent = "";
     const ids = rankedPersonas(draft.topic || "general");
-    const shown = draft.showAll ? ids : ids.slice(0, 3);
+    const shown = ids;
     shown.forEach((id, idx) => {
       const p = NB.personas[id];
       const g = draft.personaGender;
@@ -2061,7 +2106,7 @@
       setMark(av, "idle", p.tint);
       const info = el("div", "persona-info");
       const nameLine = el("div", "persona-name", personaName(p, g));
-      if (idx === 0 && !draft.showAll) nameLine.appendChild(el("span", "tag", t("suggested")));
+      if (idx === 0) nameLine.appendChild(el("span", "tag", t("suggested")));
       info.append(
         nameLine,
         el("div", "persona-focus", p.focus_label[state.lang]),
@@ -2072,11 +2117,11 @@
       btns.appendChild(
         button(t("hearVoice"), "chip ghost small", () => speak(E.line("checkin", state.lang, g, ug(), { name: personaName(p, g) }), g))
       );
-      btns.appendChild(button(t("choose"), "chip small", () => choosePersona(id)));
+      btns.appendChild(button(t("choose"), "chip small", () => choosePersona(id, Boolean(draft.fresh))));
       card.append(av, info, btns);
       list.appendChild(card);
     });
-    $("personaMore").hidden = draft.showAll;
+    $("personaMore").hidden = true;
   }
 
   function choosePersona(id, auto) {
@@ -2120,6 +2165,8 @@
         return;
       }
       draft.name = $("nameInput").value.trim();
+      // The companion matches the person's gender; female when they'd rather not say.
+      draft.personaGender = draft.gender === "man" ? "m" : "f";
       if (draft.age === "u18") return showStep("under18");
       renderTopics();
       showStep("topic");
@@ -2213,11 +2260,17 @@
       try {
         mic.setPointerCapture(e.pointerId);
       } catch (_) {}
+      // Second tap in tap mode sends the note.
+      if (rec.active && rec.tapMode) return finishRecording();
       startRecording(e);
     });
     mic.addEventListener("pointermove", moveRecording);
-    mic.addEventListener("pointerup", finishRecording);
-    mic.addEventListener("pointercancel", finishRecording);
+    mic.addEventListener("pointerup", releaseMic);
+    mic.addEventListener("pointercancel", releaseMic);
+    $("recCancel").addEventListener("click", () => {
+      rec.cancel = true;
+      finishRecording();
+    });
     mic.addEventListener("contextmenu", (e) => e.preventDefault());
     mic.addEventListener("keydown", (e) => {
       if ((e.key === " " || e.key === "Enter") && !rec.active && !e.repeat) {
@@ -2247,6 +2300,7 @@
       if (!state.profile) return;
       draft.topic = state.profile.topic;
       draft.personaGender = state.profile.personaGender || "f";
+      draft.suggested = state.profile.persona;
       draft.showAll = true;
       renderPersonas();
       showStep("persona");

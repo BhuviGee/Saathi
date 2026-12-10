@@ -86,11 +86,6 @@
         <h2 class="ob-title" data-i18n="topicTitle"></h2>
         <p class="ob-text" data-i18n="topicMulti"></p>
         <div id="topicChips" class="chips chips-wrap"></div>
-        <p class="field-label" data-i18n="companionLabel"></p>
-        <div class="seg seg-topic" role="group">
-          <button type="button" class="seg-btn" data-pg="f" data-i18n="voiceFemale"></button>
-          <button type="button" class="seg-btn" data-pg="m" data-i18n="voiceMale"></button>
-        </div>
         <p id="topicError" class="field-error" hidden></p>
         <div class="ob-actions">
           <button id="topicContinue" class="primary-btn" type="button" data-i18n="continue"></button>
@@ -100,10 +95,7 @@
       <!-- S5 Persona -->
       <section class="ob-step" data-step="persona" hidden>
         <h2 class="ob-title" data-i18n="personaTitle"></h2>
-        <div class="seg" role="group">
-          <button type="button" class="seg-btn" data-pg="f" data-i18n="voiceFemale"></button>
-          <button type="button" class="seg-btn" data-pg="m" data-i18n="voiceMale"></button>
-        </div>
+        <p class="ob-text" data-i18n="personaSub"></p>
         <div id="personaList" class="persona-list"></div>
         <button id="personaMore" class="link-btn" type="button" data-i18n="seeAll"></button>
       </section>
@@ -144,6 +136,7 @@
         <div id="levelBars" class="level-bars" aria-hidden="true"></div>
         <p id="recLive" class="rec-live"></p>
         <p id="recHint" class="rec-hint"></p>
+        <button id="recCancel" class="link-btn rec-cancel" type="button" data-i18n="cancelRec" hidden></button>
       </div>
 
       <div id="typeRow" class="type-row" hidden>

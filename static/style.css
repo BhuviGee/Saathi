@@ -479,3 +479,6 @@ button:active:not(:disabled) { transform: scale(0.96); }
 /* Voice speed: tap to cycle 0.75x, 1x, 1.25x, 1.5x */
 .speed-btn { min-width: 52px; font-variant-numeric: tabular-nums; }
 .speed-btn[hidden] { display: none; }
+
+.rec-cancel { margin-top: 4px; font-size: 13px; }
+.rec-cancel[hidden] { display: none; }
