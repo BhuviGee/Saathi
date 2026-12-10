@@ -2,9 +2,11 @@
 
 **A voice first, Hindi first AI companion for India. Not a doctor.**
 
-Around 150 million Indians need mental health support, most care is in English and in metros, and typing feelings is hard. Saathi lets people speak a voice note in Hindi, Hinglish or English, feels heard ("Did I get that right?"), and leaves with one small exercise and one small step for tomorrow.
+Around 150 million Indians need mental health support, most care is in English and in metros, and typing feelings is hard. Saathi lets people speak a voice note in Hindi, Hinglish or English, feels heard ("Did I get that right?"), and leaves with one small exercise and one small step for tomorrow. It is built to listen warmly without just agreeing, and to help people think a decision through while the decision stays theirs.
 
-![Saathi screenshot](docs/screenshot.png)
+**Try it live:** [LIVE LINK]
+
+![Saathi screens: welcome, topics, chat in Hindi, and the Think it through exercise](docs/screenshot.png)
 
 ## Run it (one command, no keys needed)
 
@@ -23,7 +25,7 @@ Copy `.env.example` to `.env` and fill in either key, then run `docker compose u
 | Key | What it turns on |
 |---|---|
 | `WISPR_API_KEY` | [Wispr Flow](https://api-docs.wisprflow.ai/) speech to text for voice notes (used first if set) |
-| `GEMINI_API_KEY` | Google Gemini writes fresh replies in the chosen companion's tone. In the work burnout demo flow it follows the same steps as the hand-written lines, in its own words |
+| `GEMINI_API_KEY` | Google Gemini writes fresh replies in the chosen companion's tone (default model `gemini-3.5-flash-lite`, with newer backups tried automatically). In the demo stories it follows the same steps as the hand-written lines, in its own words |
 | `SARVAM_API_KEY` | [Sarvam](https://docs.sarvam.ai): speech to text for Hindi and Hinglish voice notes, plus a natural Indian voice for replies |
 | `ELEVENLABS_API_KEY` | A natural speaking voice for replies (used if no Sarvam key) |
 
@@ -32,10 +34,11 @@ If a key is wrong or a service is down, Saathi falls back to the notebook and br
 ## For judges: try it in 2 minutes
 
 1. Run `docker compose up --build` and open **http://localhost:8000** in **Chrome** (voice needs Chrome when no keys are set; Safari and Firefox can type).
-2. Choose **हिन्दी** or **English**, an age of 18 or over, and the topic **Work and burnout** (काम और थकान).
-3. Hold the mic (or tap the keyboard) and say: *"Office mein bahut pressure hai, aur ab layoff ki baat chal rahi hai."* Then: *"Naukri jaane ka darr hai, ghar ki EMI hai."*
-4. Try the **"What's in my hands?"** exercise, add the **for tomorrow** step, then tap **stop for today** and see your mood shift and small step.
-5. Type *"I want to die"* (or *"main mar jaana chahti hoon"*) to see the safety response with Tele MANAS 14416 and 112.
+2. Choose **हिन्दी** or **English**, your gender, tick **18 or older**, pick the topic **Love** (प्यार), and start with the suggested companion.
+3. Hold the mic (or tap it once, speak, and tap again; or just type) and say: *"Mera boyfriend kal se reply nahi kar raha, mujhe bahut bura lag raha hai."*
+4. Answer "Did I get that right?", try the exercise Saathi offers, add the **for tomorrow** step, then stop for today and see your mood shift.
+5. Start a new chat and say *"Samajh nahi aa raha kya karun, naukri chhod du ya nahi"* to see **Think it through**, the decision helper.
+6. Type *"I want to die"* (or *"main mar jaana chahti hoon"*) to see the safety response with Tele MANAS 14416 and 112.
 
 No keys are needed for any of this. Keys only make replies and voice richer (see below).
 
@@ -44,30 +47,30 @@ No keys are needed for any of this. Keys only make replies and voice richer (see
 - **Not a doctor.** Saathi says so on screen and in every crisis reply. It is for everyday stress, not diagnosis or treatment.
 - **Adults only.** Choosing "Under 18" ends setup and shows Tele MANAS and a suggestion to talk to a trusted adult.
 - **Crisis first.** Every message is checked for crisis words (Hindi, Hinglish and English) before anything else, including before any AI.
-- **Private by default.** No login and no server storage. Details are saved on the device only if the user ticks the box, and "Delete my data" clears them.
+- **No login, no server storage.** The profile and small steps are saved only in the browser on this phone, and "Delete my data" clears them. To create replies, messages are sent to Google Gemini, and voice to Sarvam or Wispr Flow to turn it into text; the app says so in "Read more".
 - **Browser.** Without a speech to text key, voice uses the browser's speech recognition, which works best in Chrome. Other browsers show a tip and switch to typing.
-- **Built-in replies.** Without a Gemini key, replies come from the hand-written notebook. The work burnout story is the most detailed; other topics are simpler.
+- **Built-in replies.** Without a Gemini key (or if it fails), replies come from the hand-written notebook. The relationship and work stories are the most detailed; other topics are simpler.
 - **Wispr Flow** support follows Wispr's API documentation; no key was available to test it live, so Sarvam or the browser is used when it is not set.
-- **Hold to talk** may be harder for some older users; tap to talk is on the roadmap.
+- **Voice speed and text size** can be changed in the ⋮ menu (voice starts at 1.25×).
 
 ## The flow
 
-1. **Welcome, consent, about you** (age band; under 18s are shown Tele-MANAS and the flow ends), **topic**, **choose a companion**.
-2. **Check in** with a mood face.
-3. **Hold to talk** (up to 2 minutes, "10 seconds left" warning, swipe left to cancel).
+1. **Welcome** (with the privacy promise and "Read more"), **about you** (gender and an 18+ tick; under 18s are shown Tele-MANAS and the flow ends), **topic** (Love, Family, Work/Money, Studies, Stress/Loneliness), **choose a companion**.
+2. **Check in** with one tap: very heavy, not good, or okay.
+3. **Hold to talk**, or tap once to start and again to send (up to 2 minutes, "10 seconds left" warning, swipe left to cancel). Speaking or typing while Saathi talks stops its voice and answers the newest point.
 4. **Transcript** with "Fix it".
 5. **Reflect**: "It sounds like... Did I get that right?" Yes / Not quite.
 6. **Explore** with one open question. Loops until two confirmed reflections or four turns.
-7. **Offer** an exercise or keep talking. **Support**: two exercises, pick one (guided breathing, grounding, unhooking, making room, self compassion, writing, values, wind down, reaching out).
+7. **Offer** an exercise or keep talking, chosen from everything said so far. If the words point to a decision ("should I", "kya karun"), Saathi offers **Think it through**: five prompts to weigh the options, and the decision stays yours. It is also always available as a button.
 8. **Close**: one line summary, mood 1 to 5, one small step for tomorrow (saved in the Small steps tab with reminders and a streak).
 
-Every screen shows "AI companion, not a doctor" and a red **Urgent help** button (Tele-MANAS 14416, 112).
+The header always has an **Urgent help** button (Tele-MANAS 14416, 112), and the safety line appears on the welcome screen and in the menu.
 
 ## When things go wrong
 
 | Situation | What Saathi does |
 |---|---|
-| Tap under 1.5 seconds | "Hold the button to speak" |
+| Quick tap, or the phone interrupts a hold | Keeps listening: "Speak, then tap the mic again to send" |
 | Whispering (below -40 dBFS) | "Speak softly, just hold the phone closer" |
 | Silence or crying | Not an error: "That's okay, I'm right here", offers breathing |
 | Noisy / low confidence | Shows what it heard, with Use this, Try again, Type |
@@ -76,9 +79,9 @@ Every screen shows "AI companion, not a doctor" and a red **Urgent help** button
 | Mic blocked or unsupported | Explains and opens typing |
 | Crisis words (Hindi, English, Hinglish) | Checked before anything else; clear danger shows helplines and full screen Urgent help; softer signs get a direct safety question. Saathi stays in the conversation. |
 
-## Five companions
+## Two companions, matched to you
 
-Meera/Manav (relationships, family), Anjali/Arjun (exams, career), Kavita/Kailash (grief, job loss), Ritu/Rohan (loneliness, work), Zoya/Zubin (anxiety, overthinking). Each has a female and male voice and is labelled "AI companion, not a psychologist". Hindi grammar follows both the companion's and the user's gender.
+The companion matches the user's gender (female if they would rather not say), with two styles to choose from: **Meera / Manav**, warm and gentle, for love, family and worry; and **Ritu / Rohan**, friendly and practical, for work, studies, money and loneliness. Each is labelled "AI companion, not a psychologist", and Hindi grammar follows both the companion's and the user's gender.
 
 ## The notebook
 
@@ -108,4 +111,4 @@ Built during the hackathon with help from Claude (AI pair programmer). The demo 
 
 ## Privacy and safety
 
-There is no login in the prototype: profiles, conversations and small steps are saved only in the browser on this device (if the user ticks the box), and "Delete my data" erases them. Unticked, nothing is saved. Mobile number sign in with an SMS code is on the roadmap. With keys set, voice goes to Wispr Flow or Sarvam, text to Gemini to create replies, and reply text to Sarvam or ElevenLabs to be spoken. Saathi is a prototype and not a medical or emergency service. In a crisis in India call Tele-MANAS **14416** / **1-800-891-4416**, or **112**.
+There is no login in the prototype: the profile and small steps are saved only in the browser on this device, and "Delete my data" erases them. Mobile number sign in with an SMS code is on the roadmap. With keys set, voice goes to Wispr Flow or Sarvam, text to Gemini to create replies, and reply text to Sarvam or ElevenLabs to be spoken. Saathi is a prototype and not a medical or emergency service. In a crisis in India call Tele-MANAS **14416** / **1-800-891-4416**, or **112**.
