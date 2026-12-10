@@ -18,7 +18,24 @@
   // =====================================================================
   const T = {
     hi: {
-      aiCompanion: "AI साथी, डॉक्टर नहीं",
+      aiCompanion: "AI साथी",
+      back: "वापस",
+      aboutSub: "ताकि आपका साथी आपसे सही तरह बात कर सके।",
+      genderHelp: "आपका साथी आपके जेंडर से मेल खाएगा।",
+      adultLabel: "मेरी उम्र 18 साल या उससे ज़्यादा है",
+      needGender: "कृपया एक विकल्प चुनिए।",
+      changeLater: "बाद में कभी भी बदल सकते हैं",
+      startWith: "{name} से बात शुरू करें",
+      messageLabel: "संदेश",
+      backToChat: "← बातचीत पर वापस",
+      settings: "सेटिंग्स",
+      voiceLabel: "साथी की आवाज़",
+      languageLabel: "भाषा",
+      textSize: "अक्षरों का आकार",
+      sizes: [["s", "छोटा"], ["m", "सामान्य"], ["l", "बड़ा"]],
+      sizePreview: "नमस्ते, मैं आपकी साथी हूँ। आज मन कैसा है?",
+      moods3: [[1, "बहुत भारी"], [2, "ठीक नहीं"], [4, "ठीक हूँ"]],
+      moodsEnd: [[1, "अब भी भारी"], [3, "थोड़ा हल्का"], [5, "काफ़ी बेहतर"]],
       banner: "AI साथी, डॉक्टर या मनोवैज्ञानिक नहीं। संकट में 14416 या 112 पर कॉल करें।",
       urgent: "तुरंत मदद",
       consentTitle: "आपकी बातें निजी हैं",
@@ -28,10 +45,10 @@
       consent4: "आप कभी भी 'मेरा डेटा मिटाएँ' दबाकर सब कुछ मिटा सकते हैं।",
       consentSafety: "Saathi आपातकालीन सेवा नहीं है। ख़तरे में हों तो टेली-मानस 14416 या 112 पर कॉल करें।",
       continue: "आगे बढ़ें",
-      aboutTitle: "अपने बारे में थोड़ा बताइए",
+      aboutTitle: "अपने बारे में बताइए",
       nameLabel: "आपका नाम (चाहें तो)",
       ageLabel: "उम्र",
-      genderLabel: "आप ख़ुद को कैसे बताना चाहेंगे?",
+      genderLabel: "आप हैं",
       rememberTitle: "मेरी जानकारी इसी डिवाइस पर सेव करें (कोई अकाउंट या लॉगिन नहीं चाहिए)",
       rememberSub: "बॉक्स पर टिक न हो, तो आपकी जानकारी सेव नहीं होगी।",
       confirm: "पक्का करें",
@@ -52,7 +69,7 @@
       voiceFemale: "महिला",
       voiceMale: "पुरुष",
       seeAll: "सभी 5 साथी देखें",
-      suggested: "सुझाया गया",
+      suggested: "आपके लिए सुझाया",
       notPsych: "AI साथी, मनोवैज्ञानिक नहीं",
       hearVoice: "आवाज़ सुनें",
       choose: "चुनें",
@@ -94,7 +111,7 @@
       anotherExercise: "एक और अभ्यास",
       addWorry: "अपनी कोई और चिंता जोड़ें",
       add: "जोड़ें",
-      changeCompanion: "दूसरा साथी चुनें",
+      changeCompanion: "साथी बदलें",
       yourCompanion: "आपका साथी",
       holdToDictate: "दबाकर बोलें",
       saidIt: "शाबाश! आपने अपनी बात कह दी:",
@@ -161,7 +178,24 @@
       genders: [["man", "पुरुष"], ["woman", "महिला"], ["neutral", "नहीं बताना"]],
     },
     en: {
-      aiCompanion: "AI companion, not a doctor",
+      aiCompanion: "AI companion",
+      back: "Back",
+      aboutSub: "So your companion can talk with you the right way.",
+      genderHelp: "Your companion will match your gender.",
+      adultLabel: "I am 18 or older",
+      needGender: "Please choose one option.",
+      changeLater: "You can change this any time",
+      startWith: "Start talking with {name}",
+      messageLabel: "Message",
+      backToChat: "← Back to chat",
+      settings: "Settings",
+      voiceLabel: "Companion's voice",
+      languageLabel: "Language",
+      textSize: "Text size",
+      sizes: [["s", "Small"], ["m", "Normal"], ["l", "Large"]],
+      sizePreview: "Hello, I'm your companion. How are you feeling today?",
+      moods3: [[1, "Very heavy"], [2, "Not good"], [4, "I'm okay"]],
+      moodsEnd: [[1, "Still heavy"], [3, "A bit lighter"], [5, "Much better"]],
       banner: "AI companion, not a doctor or psychologist. In a crisis call 14416 or 112.",
       urgent: "Urgent help",
       consentTitle: "Your conversations are private",
@@ -174,7 +208,7 @@
       aboutTitle: "Tell me a little about you",
       nameLabel: "Your name (optional)",
       ageLabel: "Age",
-      genderLabel: "How do you describe yourself?",
+      genderLabel: "You are",
       rememberTitle: "Save my information on this device (no account or login needed)",
       rememberSub: "Your information will not be saved if this box is not ticked.",
       confirm: "Confirm",
@@ -195,7 +229,7 @@
       voiceFemale: "Female",
       voiceMale: "Male",
       seeAll: "See all 5 companions",
-      suggested: "Suggested",
+      suggested: "Suggested for you",
       notPsych: "AI companion, not a psychologist",
       hearVoice: "Hear voice",
       choose: "Choose",
@@ -237,7 +271,7 @@
       anotherExercise: "Another exercise",
       addWorry: "Add another worry of your own",
       add: "Add",
-      changeCompanion: "Choose another companion",
+      changeCompanion: "Change companion",
       yourCompanion: "Your companion",
       holdToDictate: "Hold to speak",
       saidIt: "Well done! You said it:",
@@ -341,6 +375,7 @@
     lang: store.get("saathi.lang", "hi"),
     voice: store.get("saathi.voice", true),
     speed: store.get("saathi.speed", 1.25),
+    size: store.get("saathi.size", "m"),
     profile: store.get("saathi.profile", null),
     sessions: store.get("saathi.sessions", []),
     steps: store.get("saathi.steps", []),
@@ -713,8 +748,12 @@
     requestAnimationFrame(() => pills[current - 1].scrollIntoView({ inline: "center", block: "nearest" }));
     scrollDown();
   }
-  const moodPicker = (onPick) => feelingStrip(onPick, 3);
-  const numberPicker = (onPick) => feelingStrip(onPick, conv && conv.moodStart ? conv.moodStart : 3);
+  // Three plain quick replies: easier than a slider, and they read like a chat.
+  function quickMood(options, onPick) {
+    actionsRow(options.map(([level, label]) => [label, () => onPick(level), "chip"]));
+  }
+  const moodPicker = (onPick) => quickMood(t("moods3"), onPick);
+  const numberPicker = (onPick) => quickMood(t("moodsEnd"), onPick);
 
   // =====================================================================
   // Getting text for a step: AI or notebook
@@ -1470,14 +1509,16 @@
 
   // ---------- Typing ----------
   function openTyping(prefill) {
-    $("typeRow").hidden = false;
-    $("micDock").classList.add("compact");
     if (typeof prefill === "string") $("input").value = prefill;
+    syncComposer();
     $("input").focus();
   }
-  function closeTyping() {
-    $("typeRow").hidden = true;
-    $("micDock").classList.remove("compact");
+  function closeTyping() {}
+  // WhatsApp style: the mic turns into a send button while there is text.
+  function syncComposer() {
+    const has = $("input").value.trim().length > 0;
+    $("sendBtn").hidden = !has;
+    $("holdMic").hidden = has;
   }
 
   // =====================================================================
@@ -1557,10 +1598,18 @@
     next.hidden = false;
     box.hidden = false;
     clearInterval(runnerTimer);
+    // A gentle progress line across the top, paced to the exercise's minutes.
+    const began = Date.now();
+    const total = Math.max(1, tool.minutes || 3) * 60000;
+    $("runnerBar").style.width = "4%";
+    clearInterval(runTool.bar);
+    runTool.bar = setInterval(() => ($("runnerBar").style.width = `${Math.min(95, 4 + ((Date.now() - began) / total) * 91)}%`), 1000);
     let finished = false;
     const finish = (completed, data) => {
       if (finished) return;
       finished = true;
+      clearInterval(runTool.bar);
+      $("runnerBar").style.width = "100%";
       clearInterval(runnerTimer);
       stopSpeaking();
       box.hidden = true;
@@ -1970,6 +2019,7 @@
     const pending = state.steps.filter((s) => !s.done).length;
     $("stepsBadge").textContent = String(pending);
     $("stepsBadge").hidden = pending === 0;
+    $("menuDot").hidden = pending === 0;
     const streak = streakCount();
     $("streak").textContent = streak > 0 ? t("streak", streak) : "";
     state.steps.forEach((item) => {
@@ -2026,24 +2076,54 @@
   }
 
   function renderAbout() {
-    chipGroup($("ageChips"), t("ages"), draft.age, (v) => {
-      draft.age = v;
-      $("aboutError").hidden = true;
+    const box = $("genderChips");
+    box.textContent = "";
+    t("genders").forEach(([value, label]) => {
+      const b = el("button", `choice${draft.gender === value ? " on" : ""}`);
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(draft.gender === value));
+      b.append(el("span", null, label), el("i", "radio-dot"));
+      b.addEventListener("click", () => {
+        draft.gender = value;
+        $("aboutError").hidden = true;
+        renderAbout();
+      });
+      box.appendChild(b);
     });
-    chipGroup($("genderChips"), t("genders"), draft.gender, (v) => (draft.gender = v));
+    $("adultCheck").checked = Boolean(draft.adult);
   }
 
+
+  const TOPIC_ICONS = {
+    love: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+    family: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
+    studies: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/>',
+    stress: '<path d="M17.5 19H8a5 5 0 1 1 1.2-9.9A6 6 0 0 1 20.5 12a3.5 3.5 0 0 1-3 7z"/>',
+  };
+  const icon = (paths) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
   function renderTopics() {
-    document.querySelectorAll("[data-pg]").forEach((b) => b.classList.toggle("on", b.dataset.pg === draft.personaGender));
     const box = $("topicChips");
     box.textContent = "";
     draft.topics = draft.topics || [];
-    NB.topics.forEach((tp) => {
-      const b = button(tp.label[state.lang], `chip${draft.topics.includes(tp.id) ? " selected" : ""}`, () => {
+    NB.topics.forEach((tp, i) => {
+      const on = draft.topics.includes(tp.id);
+      const b = el("button", `topic-tile${on ? " on" : ""}${i === NB.topics.length - 1 && NB.topics.length % 2 ? " wide" : ""}`);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(on));
+      const ic = el("span", "topic-icon");
+      ic.innerHTML = icon(TOPIC_ICONS[tp.id] || TOPIC_ICONS.stress);
+      const txt = el("span", "topic-text");
+      txt.append(el("span", "topic-label", tp.label[state.lang]));
+      if (tp.sub) txt.append(el("span", "topic-sub", tp.sub[state.lang]));
+      b.append(ic, txt);
+      b.addEventListener("click", () => {
         if (draft.topics.includes(tp.id)) draft.topics = draft.topics.filter((x) => x !== tp.id);
         else draft.topics.push(tp.id);
-        b.classList.toggle("selected", draft.topics.includes(tp.id));
         $("topicError").hidden = true;
+        renderTopics();
       });
       box.appendChild(b);
     });
@@ -2092,36 +2172,47 @@
   }
 
   function renderPersonas() {
-    document.querySelectorAll("[data-pg]").forEach((b) => b.classList.toggle("on", b.dataset.pg === draft.personaGender));
     const list = $("personaList");
     list.textContent = "";
     const ids = rankedPersonas(draft.topic || "general");
-    const shown = ids;
-    shown.forEach((id, idx) => {
+    if (!draft.picked || !ids.includes(draft.picked)) draft.picked = ids[0];
+    const g = draft.personaGender;
+    ids.forEach((id, idx) => {
       const p = NB.personas[id];
-      const g = draft.personaGender;
-      const card = el("div", `persona-card${idx === 0 ? " top" : ""}`);
+      const on = draft.picked === id;
+      const card = el("div", `persona-card${on ? " on" : ""}`);
+      card.setAttribute("role", "radio");
+      card.setAttribute("aria-checked", String(on));
+      card.tabIndex = 0;
+      const pick = () => {
+        draft.picked = id;
+        renderPersonas();
+      };
+      card.addEventListener("click", pick);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pick();
+        }
+      });
+      const head = el("div", "persona-head");
       const av = el("div", "mark-slot persona-av");
       av.dataset.tint = p.tint;
       setMark(av, "idle", p.tint);
-      const info = el("div", "persona-info");
+      const who = el("div", "persona-who");
       const nameLine = el("div", "persona-name", personaName(p, g));
       if (idx === 0) nameLine.appendChild(el("span", "tag", t("suggested")));
-      info.append(
-        nameLine,
-        el("div", "persona-focus", p.focus_label[state.lang]),
-        el("p", "profile-bio", E.fill(p.bio[state.lang], g, ug())),
-        el("div", "persona-note", t("notPsych"))
-      );
-      const btns = el("div", "persona-btns");
-      btns.appendChild(
-        button(t("hearVoice"), "chip ghost small", () => speak(E.line("checkin", state.lang, g, ug(), { name: personaName(p, g) }), g))
-      );
-      btns.appendChild(button(t("choose"), "chip small", () => choosePersona(id, Boolean(draft.fresh))));
-      card.append(av, info, btns);
+      who.append(nameLine, el("div", "persona-focus", p.focus_label[state.lang]));
+      head.append(av, who);
+      const hear = button(t("hearVoice"), "chip small hear-btn", (e) => {
+        if (e) e.stopPropagation();
+        stopSpeaking();
+        speak(E.line("checkin", state.lang, g, ug(), { name: personaName(p, g) }), g);
+      });
+      card.append(head, el("p", "profile-bio", E.fill(p.bio[state.lang], g, ug())), hear);
       list.appendChild(card);
     });
-    $("personaMore").hidden = true;
+    $("personaStart").textContent = fillT("startWith", { name: personaName(NB.personas[draft.picked], g) });
   }
 
   function choosePersona(id, auto) {
@@ -2135,14 +2226,13 @@
       topics: draft.topics && draft.topics.length ? draft.topics : p.topics || [],
       persona: id,
       personaGender: draft.personaGender,
-      remember: p.remember !== undefined && !draft.fresh ? p.remember : $("rememberToggle").checked,
+      remember: p.remember !== undefined && !draft.fresh ? p.remember : true,
       lang: state.lang,
     };
     store.set("saathi.profile", state.profile);
     $("onboard").hidden = true;
     draft.fresh = false;
     startSession();
-    if (auto) profileCard(id);
   }
 
   function setupOnboarding() {
@@ -2151,38 +2241,43 @@
         state.lang = b.dataset.langChoice;
         store.set("saathi.lang", state.lang);
         applyLanguage();
-        showStep("consent");
+        renderAbout();
+        showStep("about");
       })
     );
-    $("consentYes").addEventListener("click", () => {
-      renderAbout();
-      showStep("about");
+    $("readMore").addEventListener("click", () => showStep("consent"));
+    $("consentYes").addEventListener("click", () => showStep("welcome"));
+    document.querySelectorAll("[data-back]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const to = b.dataset.back;
+        // From the companion screen opened inside a chat, "back" returns to the chat.
+        if (to === "topic" && !draft.fresh) return ($("onboard").hidden = true);
+        if (to === "about") renderAbout();
+        if (to === "topic") renderTopics();
+        showStep(to);
+      })
+    );
+    $("adultCheck").addEventListener("change", () => {
+      draft.adult = $("adultCheck").checked;
+      $("aboutError").hidden = true;
     });
     $("aboutConfirm").addEventListener("click", () => {
-      if (!draft.age) {
-        $("aboutError").textContent = t("needAge");
+      if (!draft.gender) {
+        $("aboutError").textContent = t("needGender");
         $("aboutError").hidden = false;
         return;
       }
-      draft.name = $("nameInput").value.trim();
+      if (!$("adultCheck").checked) return showStep("under18");
+      draft.adult = true;
+      draft.age = "18+";
+      draft.name = "";
       // The companion matches the person's gender; female when they'd rather not say.
       draft.personaGender = draft.gender === "man" ? "m" : "f";
-      if (draft.age === "u18") return showStep("under18");
       renderTopics();
       showStep("topic");
     });
-    document.querySelectorAll("[data-pg]").forEach((b) =>
-      b.addEventListener("click", () => {
-        draft.personaGender = b.dataset.pg;
-        document.querySelectorAll("[data-pg]").forEach((x) => x.classList.toggle("on", x.dataset.pg === draft.personaGender));
-        if ($("onboard").dataset.step === "persona") renderPersonas();
-      })
-    );
     $("topicContinue").addEventListener("click", confirmTopics);
-    $("personaMore").addEventListener("click", () => {
-      draft.showAll = true;
-      renderPersonas();
-    });
+    $("personaStart").addEventListener("click", () => choosePersona(draft.picked, Boolean(draft.fresh)));
   }
 
   function startOnboarding() {
@@ -2206,21 +2301,60 @@
     $("notice").hidden = !text;
   }
 
+  // ---------- Settings menu (⋮) ----------
+  function segment(box, items, current, onPick) {
+    box.textContent = "";
+    items.forEach(([value, label]) => {
+      const on = value === current;
+      const b = el("button", `seg4-btn${on ? " on" : ""}`, label);
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(on));
+      b.addEventListener("click", () => onPick(value));
+      box.appendChild(b);
+    });
+  }
+
+  function renderMenu() {
+    $("voiceToggle").checked = state.voice;
+    $("speedBlock").hidden = !state.voice;
+    segment($("speedSeg"), [0.75, 1, 1.25, 1.5].map((v) => [v, `${v}×`]), state.speed, (v) => {
+      state.speed = v;
+      store.set("saathi.speed", v);
+      if (currentAudio) currentAudio.playbackRate = v;
+      renderMenu();
+    });
+    segment($("langSeg"), [["hi", "हिन्दी"], ["en", "English"]], state.lang, (v) => {
+      if (v === state.lang) return;
+      state.lang = v;
+      store.set("saathi.lang", v);
+      applyLanguage();
+    });
+    segment($("sizeSeg"), t("sizes"), state.size, (v) => {
+      state.size = v;
+      store.set("saathi.size", v);
+      document.body.dataset.size = v;
+      renderMenu();
+    });
+  }
+
+  function openMenu() {
+    renderMenu();
+    $("menu").hidden = false;
+  }
+  function closeMenu() {
+    $("menu").hidden = true;
+  }
+
   function applyLanguage() {
     document.documentElement.lang = state.lang;
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const v = T[state.lang][node.dataset.i18n];
       if (typeof v === "string") node.textContent = v;
     });
-    $("langToggle").textContent = t("langBtn");
-    $("input").placeholder = state.lang === "hi" ? "यहाँ लिखें..." : "Type here...";
-    $("voiceToggle").innerHTML = state.voice
-      ? '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3Zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>'
-      : '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3Zm18.7 4.3-1.4 1.4L18 13.4l-2.3 2.3-1.4-1.4 2.3-2.3-2.3-2.3 1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3Z"/></svg>';
-    $("voiceToggle").setAttribute("aria-pressed", String(state.voice));
-    $("speedToggle").textContent = `${state.speed}×`;
-    $("speedToggle").setAttribute("aria-label", t("voiceSpeed"));
-    $("speedToggle").hidden = !state.voice;
+    $("input").placeholder = state.lang === "hi" ? "लिखें या माइक दबाकर बोलें" : "Type, or hold the mic to talk";
+    document.body.dataset.size = state.size;
+    renderMenu();
     if (state.profile) renderHeader();
     renderSteps();
     if (!$("onboard").hidden) {
@@ -2282,18 +2416,33 @@
       if (e.key === " " || e.key === "Enter") finishRecording();
     });
 
-    $("typeBtn").addEventListener("click", () => openTyping());
-    $("backToMic").addEventListener("click", closeTyping);
+    $("input").addEventListener("input", syncComposer);
     $("typeForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const v = $("input").value;
       $("input").value = "";
+      syncComposer();
       conv && (conv.failStreak = 0);
       handleUser(v);
     });
+    $("menuBtn").addEventListener("click", openMenu);
+    $("menuClose").addEventListener("click", closeMenu);
+    $("menu").addEventListener("click", (e) => {
+      if (e.target === $("menu")) closeMenu();
+    });
     $("newChatBtn").addEventListener("click", () => {
+      closeMenu();
       if (state.profile) startSession();
     });
+    $("changeCompanion").addEventListener("click", () => {
+      closeMenu();
+      $("personaBtn").click();
+    });
+    $("openSteps").addEventListener("click", () => {
+      closeMenu();
+      setTab("steps");
+    });
+    $("stepsBack").addEventListener("click", () => setTab("talk"));
     $("urgentBtn").addEventListener("click", openUrgent);
     $("urgentClose").addEventListener("click", () => ($("urgent").hidden = true));
     $("personaBtn").addEventListener("click", () => {
@@ -2301,29 +2450,17 @@
       draft.topic = state.profile.topic;
       draft.personaGender = state.profile.personaGender || "f";
       draft.suggested = state.profile.persona;
+      draft.picked = state.profile.persona;
       draft.showAll = true;
       renderPersonas();
       showStep("persona");
     });
-    $("langToggle").addEventListener("click", () => {
-      state.lang = state.lang === "hi" ? "en" : "hi";
-      store.set("saathi.lang", state.lang);
-      applyLanguage();
-    });
-    $("speedToggle").addEventListener("click", () => {
-      const speeds = [0.75, 1, 1.25, 1.5];
-      state.speed = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
-      store.set("saathi.speed", state.speed);
-      if (currentAudio) currentAudio.playbackRate = state.speed;
-      applyLanguage();
-    });
-    $("voiceToggle").addEventListener("click", () => {
-      state.voice = !state.voice;
+    $("voiceToggle").addEventListener("change", () => {
+      state.voice = $("voiceToggle").checked;
       store.set("saathi.voice", state.voice);
       if (!state.voice) stopSpeaking();
-      applyLanguage();
+      renderMenu();
     });
-    document.querySelectorAll("[data-tab-btn]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tabBtn)));
     let armed = false;
     $("deleteData").addEventListener("click", () => {
       if (!armed) {
