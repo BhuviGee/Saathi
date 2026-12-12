@@ -511,7 +511,7 @@ def _app_js():
 def test_voice_speed_defaults_to_1_25_and_can_be_changed():
     js = _app_js()
     assert 'store.get("saathi.speed", 1.25)' in js
-    assert "audio.playbackRate = state.speed" in js and "u.rate = state.speed" in js
+    assert "player.playbackRate = state.speed" in js and "u.rate = state.speed" in js
     assert "[0.75, 1, 1.25, 1.5]" in js
 
 
@@ -603,3 +603,49 @@ def test_quick_tap_or_interrupted_hold_keeps_listening():
     assert 'mic.addEventListener("pointercancel", releaseMic)' in js
     assert "if (held < 1.5 && !rec.cancel) return enterTapMode();" in js
     assert 'toast(t("micReady"))' in js
+
+
+# ---------- Tester feedback fixes (11 Dec) ----------
+def test_voice_unlocks_on_first_tap_and_is_fetched_ahead():
+    js = _app_js()
+    assert "function unlockAudio" in js and 'addEventListener("pointerdown", unlockAudio' in js
+    assert "function prefetchVoice" in js and "splitForSpeech(text).forEach" in js
+    run_tool = js[js.index("function runTool"):]
+    assert "prefetchVoice(" in run_tool[:1500]
+
+
+def test_transcribing_shows_before_thinking_and_notes_cap_at_30_seconds():
+    js = _app_js()
+    assert 'typingRow("transcribe")' in js
+    assert 'transcribing: "Transcribing your message"' in js
+    assert "const MAX_SEC = 30;" in js
+
+
+def test_columns_line_only_after_two_column_exercise():
+    js = _app_js()
+    assert 'toolId === "control_sort"' in js
+
+
+def test_menu_shows_companions_in_both_voices():
+    js = _app_js()
+    assert "draft.showAll" in js and 'first === "f" ? "m" : "f"' in js
+    assert "draft.personaGender = g;" in js
+
+
+def test_check_in_tomorrow_offers_calendar_reminder():
+    js = _app_js()
+    assert "function remindTomorrow" in js and "calendar.google.com" in js and "BEGIN:VCALENDAR" in js
+
+
+def test_exercises_always_reachable_and_faq_page_is_crawlable():
+    from pathlib import Path
+    import json, re
+
+    root = Path(__file__).resolve().parent.parent / "static"
+    html = (root / "index.html").read_text(encoding="utf-8")
+    assert 'id="exercisesBtn"' in html and 'href="/faq.html"' in html
+    faq = (root / "faq.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r'application/ld\+json">(.*?)</script>', faq, re.S).group(1))
+    assert data["@type"] == "FAQPage" and len(data["mainEntity"]) >= 20
+    assert "14416" in faq
+    assert (root / "robots.txt").exists() and (root / "sitemap.xml").exists()
