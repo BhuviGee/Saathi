@@ -41,7 +41,7 @@
       consentTitle: "आपकी बातें निजी हैं",
       consent1: "Saathi एक AI साथी है, डॉक्टर या मनोवैज्ञानिक नहीं। यह कोई बीमारी नहीं बताता और दवा की सलाह नहीं देता।",
       consent2: "इस प्रोटोटाइप में आपकी प्रोफ़ाइल और बातचीत सिर्फ़ इसी डिवाइस पर सेव होती है।",
-      consent3: "जवाब बनाने के लिए आपके शब्द Google Gemini को, और आवाज़ को टेक्स्ट में बदलने के लिए Sarvam या Wispr Flow को भेजे जाते हैं। कोई लॉगिन या नाम नहीं माँगा जाता।",
+      consent3: "जवाब बनाने के लिए आपके शब्द Google Gemini को, और आवाज़ को टेक्स्ट में बदलने के लिए Sarvam को भेजे जाते हैं। कोई लॉगिन या नाम नहीं माँगा जाता।",
       consent4: "आप कभी भी 'मेरा डेटा मिटाएँ' दबाकर सब कुछ मिटा सकते हैं।",
       consentSafety: "Saathi आपातकालीन सेवा नहीं है। ख़तरे में हों तो टेली-मानस 14416 या 112 पर कॉल करें।",
       continue: "आगे बढ़ें",
@@ -98,6 +98,18 @@
       micDenied: "माइक उपलब्ध नहीं है। ब्राउज़र में माइक की अनुमति दें, या लिखकर बात करें।",
       otherLang: "क्या हम हिंदी या हिंग्लिश में बात करें?",
       thinking: "{name} सोच {raha} है",
+      transcribing: "आपकी बात लिखी जा रही है",
+      stillTranscribing: "बस एक पल, आपकी बात लिखी जा रही है",
+      remindTomorrow: "कल याद दिलाएँ",
+      notNow: "अभी नहीं",
+      calTitle: "Saathi से बात करें",
+      calOpened: "कैलेंडर खुल रहा है। सेव करना न भूलें।",
+      calSaved: "फ़ाइल डाउनलोड हुई। उसे खोलकर अपने कैलेंडर में जोड़िए।",
+      googleCal: "Google Calendar",
+      otherCal: "Outlook या कोई और कैलेंडर",
+      exercises: "अभ्यास",
+      exercisesSub: "जब मन करे, कोई भी अभ्यास चुनिए। हर एक बस कुछ मिनट का है।",
+      faqs: "आम सवाल",
       thinkThrough: "किसी फ़ैसले पर सोचना है?",
       thinkNow: "हाँ, सोचकर देखें",
       stillThinking: "बस एक पल, {name} आपकी बात ध्यान से समझ {raha} है",
@@ -201,7 +213,7 @@
       consentTitle: "Your conversations are private",
       consent1: "Saathi is an AI companion, not a doctor or psychologist. It doesn't diagnose or advise on medicine.",
       consent2: "In this prototype, your profile and conversations are saved only on this device.",
-      consent3: "To create replies, your words are sent to Google Gemini, and your voice to Sarvam or Wispr Flow to turn it into text. No login or name is asked for.",
+      consent3: "To create replies, your words are sent to Google Gemini, and your voice to Sarvam to turn it into text. No login or name is asked for.",
       consent4: "You can erase everything any time with 'Delete my data'.",
       consentSafety: "Saathi is not an emergency service. If you are in danger, call Tele-MANAS 14416 or 112.",
       continue: "Continue",
@@ -258,6 +270,18 @@
       micDenied: "Microphone is not available. Allow mic access in your browser, or type instead.",
       otherLang: "Shall we continue in Hindi or Hinglish?",
       thinking: "{name} is thinking",
+      transcribing: "Transcribing your message",
+      stillTranscribing: "Almost there, still transcribing",
+      remindTomorrow: "Remind me tomorrow",
+      notNow: "Not now",
+      calTitle: "Check in with Saathi",
+      calOpened: "Opening your calendar. Remember to save it.",
+      calSaved: "Calendar file downloaded. Open it to add the reminder.",
+      googleCal: "Google Calendar",
+      otherCal: "Outlook or other calendar",
+      exercises: "Exercises",
+      exercisesSub: "Pick any exercise, any time. Each takes just a few minutes.",
+      faqs: "FAQs",
       thinkThrough: "Facing a decision? Think it through",
       thinkNow: "Yes, let's think it through",
       stillThinking: "Just a moment, {name} is taking your words in",
@@ -526,9 +550,79 @@
     }
   }
 
+  // One audio element, unlocked by the first tap. Phones (iOS especially) block
+  // sound that starts after a network wait unless the element was unlocked by a tap.
+  const player = new Audio();
+  player.preload = "auto";
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      player.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+      const p = player.play();
+      if (p && p.catch) p.catch(() => (audioUnlocked = false));
+    } catch (_) {
+      audioUnlocked = false;
+    }
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+    } catch (_) {}
+  }
+  document.addEventListener("pointerdown", unlockAudio, { capture: true });
+  document.addEventListener("keydown", unlockAudio, { capture: true });
+
+  // Natural voice clips, fetched once and kept for this visit, so a line can be
+  // fetched while the one before it is still playing.
+  const voiceCache = new Map();
+  const naturalVoice = () => state.health.voice && !window.SAATHI_DEMO && !state.voiceBroken;
+  function fetchVoice(text, gender) {
+    const key = `${state.lang}|${gender}|${text}`;
+    if (voiceCache.has(key)) return voiceCache.get(key);
+    const job = fetch("/api/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 2500), lang: state.lang, gender }),
+    }).then((res) => {
+      if (!res.ok) {
+        // Out of credits or a bad key will not fix itself: stop asking for this visit.
+        if (res.status === 502 || res.status === 503) state.voiceBroken = true;
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.blob();
+    });
+    job.catch(() => voiceCache.delete(key));
+    voiceCache.set(key, job);
+    if (voiceCache.size > 80) voiceCache.delete(voiceCache.keys().next().value);
+    return job;
+  }
+  // Fetch ahead, for lines we know are coming (an exercise's steps).
+  function prefetchVoice(texts, gender) {
+    if (!state.voice || !naturalVoice()) return;
+    texts.filter(Boolean).forEach((x) => fetchVoice(x, gender || pg()).catch(() => {}));
+  }
+
+  // Long replies are spoken sentence by sentence: the first one starts sooner.
+  function splitForSpeech(text) {
+    const parts = String(text).match(/[^.!?\u0964]+[.!?\u0964]*["')\]]*\s*/g) || [text];
+    const out = [];
+    parts.forEach((s) => {
+      s = s.trim();
+      if (!s) return;
+      // Very short bits ride with the one before, so the voice doesn't stutter.
+      if (out.length && (s.length < 12 || out[out.length - 1].length < 12)) out[out.length - 1] += " " + s;
+      else out.push(s);
+    });
+    return out.length ? out : [String(text)];
+  }
+
   function speak(text, gender) {
     if (!state.voice || !text) return;
-    speechQueue.push([text, gender || pg()]);
+    const g = gender || pg();
+    splitForSpeech(text).forEach((part) => {
+      if (naturalVoice()) fetchVoice(part, g).catch(() => {});
+      speechQueue.push([part, g]);
+    });
     if (!speaking) playNext();
   }
 
@@ -545,33 +639,26 @@
     const done = () => {
       if (finished || run !== speechRun) return;
       finished = true;
-      setTimeout(playNext, 250);
+      setTimeout(playNext, 120);
     };
     // Natural voice (Sarvam or ElevenLabs) when a key is set on the server.
-    if (state.health.voice && !window.SAATHI_DEMO && !state.voiceBroken) {
+    if (naturalVoice()) {
       try {
-        const res = await fetch("/api/speak", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: text.slice(0, 2500), lang: state.lang, gender }),
-        });
-        if (!res.ok) {
-          // Out of credits or a bad key will not fix itself: stop asking for this visit.
-          if (res.status === 502 || res.status === 503) state.voiceBroken = true;
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const blob = await res.blob();
+        const blob = await fetchVoice(text, gender);
         if (run !== speechRun) return; // stopped while loading
         const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.onended = () => {
+        player.onended = () => {
           URL.revokeObjectURL(url);
           done();
         };
-        audio.onerror = done;
-        audio.playbackRate = state.speed;
-        currentAudio = audio;
-        await audio.play();
+        player.onerror = () => {
+          URL.revokeObjectURL(url);
+          done();
+        };
+        player.src = url;
+        player.playbackRate = state.speed;
+        currentAudio = player;
+        await player.play();
         return;
       } catch (err) {
         console.warn("Natural voice failed, using the browser voice", err);
@@ -650,17 +737,18 @@
     return row;
   }
 
-  function typingRow() {
+  function typingRow(mode) {
     const row = el("div", "row bot typing-row");
     const m = el("div", "mark-slot");
     setMark(m, "thinking", persona().tint);
     row.appendChild(m);
     const bubble = el("div", "bubble typing");
-    const label = el("span", "typing-label", fillT("thinking", { name: personaName(persona()) }));
+    const transcribing = mode === "transcribe";
+    const label = el("span", "typing-label", transcribing ? t("transcribing") : fillT("thinking", { name: personaName(persona()) }));
     bubble.appendChild(label);
     // A long wait feels broken: after 4 seconds, reassure that Saathi is still with them.
     const later = setTimeout(() => {
-      label.textContent = fillT("stillThinking", { name: personaName(persona()) });
+      label.textContent = transcribing ? t("stillTranscribing") : fillT("stillThinking", { name: personaName(persona()) });
     }, 4000);
     const dots = el("span", "dots");
     dots.append(el("i"), el("i"), el("i"));
@@ -1034,7 +1122,9 @@
     botRow(E.line("tool_done", state.lang, pg(), ug()), { mark: "calm" });
     setMark($("headerMark"), "calm", persona().tint);
     setTimeout(() => setMark($("headerMark"), "idle", persona().tint), 5000);
-    botRow(conv.scene ? E.sceneLine(conv.scene, "after_tool", "", state.lang, pg(), ug()).text : E.line("after_tool", state.lang, pg(), ug()));
+    // The scene's line talks about "both columns": only right after the two-column exercise.
+    const sceneLine = conv.scene && toolId === "control_sort";
+    botRow(sceneLine ? E.sceneLine(conv.scene, "after_tool", "", state.lang, pg(), ug()).text : E.line("after_tool", state.lang, pg(), ug()));
     conv.afterTool = true;
     conv.confirmed = 0;
     conv.sinceOffer = 0;
@@ -1188,9 +1278,85 @@
       }
       msgs().appendChild(card);
       botRow(E.line("next_checkin", state.lang, pg(), ug()) + " " + E.line("close_thanks", state.lang, pg(), ug()));
-      actionsRow([[t("newChat"), startSession, "chip"]]);
+      actionsRow([
+        [t("remindTomorrow"), remindTomorrow, "chip"],
+        [t("newChat"), startSession, "chip ghost"],
+      ]);
       conv.stage = "done";
     });
+  }
+
+  // ---------- Check in tomorrow: a reminder in the phone's own calendar ----------
+  // No server or notification permission needed, and it works on every phone.
+  function reminderTimes() {
+    const start = new Date(Date.now() + 24 * 3600 * 1000);
+    start.setSeconds(0, 0);
+    const end = new Date(start.getTime() + 10 * 60 * 1000);
+    const stamp = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    return { start: stamp(start), end: stamp(end), now: stamp(new Date()) };
+  }
+
+  // A calendar file: Apple Calendar, Outlook, Samsung and most other calendars open it.
+  function downloadIcs() {
+    const tm = reminderTimes();
+    const title = t("calTitle");
+    const link = location.origin + "/";
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Saathi//EN", "BEGIN:VEVENT",
+      `UID:${Date.now()}@saathi`, `DTSTAMP:${tm.now}`, `DTSTART:${tm.start}`, `DTEND:${tm.end}`,
+      `SUMMARY:${title}`, `URL:${link}`, `DESCRIPTION:${link}`,
+      "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR",
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "saathi-checkin.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(t("calSaved"));
+  }
+
+  function openGoogleCalendar() {
+    const tm = reminderTimes();
+    const q = new URLSearchParams({ action: "TEMPLATE", text: t("calTitle"), dates: `${tm.start}/${tm.end}`, details: location.origin + "/" });
+    window.open(`https://calendar.google.com/calendar/render?${q}`, "_blank", "noopener");
+    toast(t("calOpened"));
+  }
+
+  // iPhone, iPad and Mac: straight to Apple Calendar. Everyone else picks a calendar.
+  function remindTomorrow() {
+    const appleLike = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+    if (appleLike) return downloadIcs();
+    actionsRow([
+      [t("googleCal"), openGoogleCalendar, "chip"],
+      [t("otherCal"), downloadIcs, "chip ghost"],
+    ]);
+  }
+
+  // ---------- Exercises, any time ----------
+  function openExercises() {
+    closeMenu();
+    const list = $("exerciseList");
+    list.textContent = "";
+    Object.keys(NB.tools).forEach((id) => {
+      const tool = E.tool(id, state.lang, pg(), ug());
+      if (!tool) return;
+      const card = button("", "ex-card", () => {
+        $("exercises").hidden = true;
+        if (!conv) startSession();
+        if (id === "think_through") return runDecision();
+        runTool(tool, (chosen) => {
+          if (chosen) conv.chosenStep = chosen;
+          afterTool(id);
+        });
+      });
+      card.append(el("span", "ex-title", tool.title), el("span", "ex-meta", t("minutes", tool.minutes)), el("span", "ex-why", tool.why));
+      list.appendChild(card);
+    });
+    $("exercises").hidden = false;
   }
 
   // ---------- Companion profile ----------
@@ -1283,7 +1449,7 @@
   // Recording: hold to talk (S7) and when things go wrong
   // =====================================================================
   const rec = { active: null, startedAt: 0, timer: null, cancel: false, startX: 0, pending: null };
-  const MAX_SEC = 120;
+  const MAX_SEC = 30;
 
   function micUnavailable(msg) {
     toast(msg || (window.SAATHI_DEMO ? t("previewMic") : t("micDenied")));
@@ -1350,7 +1516,7 @@
     rec.timer = setInterval(() => {
       const sec = (performance.now() - rec.startedAt) / 1000;
       const s = Math.floor(sec);
-      $("recTimer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} / 2:00`;
+      $("recTimer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} / 0:30`;
       if (sec >= MAX_SEC - 10 && !rec.cancel) {
         $("recHint").textContent = t("tenLeft");
         $("recHint").classList.add("warn");
@@ -1468,7 +1634,7 @@
     let text = "";
     let usedWispr = false;
     if ((state.health.stt || state.health.wispr_enabled) && !window.SAATHI_DEMO) {
-      const typing = typingRow();
+      const typing = typingRow("transcribe");
       const out = await sendToWispr(r.wav());
       typing.remove();
       if (out.network) {
@@ -1598,6 +1764,8 @@
     next.hidden = false;
     box.hidden = false;
     clearInterval(runnerTimer);
+    // Fetch the spoken steps now, so the voice keeps pace with the exercise.
+    prefetchVoice([...(tool.steps || []), ...((tool.plan || []).map((p) => p[0]))]);
     // A gentle progress line across the top, paced to the exercise's minutes.
     const began = Date.now();
     const total = Math.max(1, tool.minutes || 3) * 60000;
@@ -2159,6 +2327,7 @@
     // Their own screen: two companions, the best match for their topics first.
     draft.suggested = bestPersona(specific.length ? specific : ["general"]);
     draft.showAll = false;
+    draft.listGender = null;
     renderPersonas();
     showStep("persona");
   }
@@ -2176,16 +2345,21 @@
     list.textContent = "";
     const ids = rankedPersonas(draft.topic || "general");
     if (!draft.picked || !ids.includes(draft.picked)) draft.picked = ids[0];
-    const g = draft.personaGender;
-    ids.forEach((id, idx) => {
+    // From the menu, show every companion in both voices; during set-up, only the matching voice.
+    const first = draft.listGender || draft.personaGender;
+    const entries = draft.showAll
+      ? [...ids.map((id) => [id, first]), ...ids.map((id) => [id, first === "f" ? "m" : "f"])]
+      : ids.map((id) => [id, draft.personaGender]);
+    entries.forEach(([id, g], idx) => {
       const p = NB.personas[id];
-      const on = draft.picked === id;
+      const on = draft.picked === id && draft.personaGender === g;
       const card = el("div", `persona-card${on ? " on" : ""}`);
       card.setAttribute("role", "radio");
       card.setAttribute("aria-checked", String(on));
       card.tabIndex = 0;
       const pick = () => {
         draft.picked = id;
+        draft.personaGender = g;
         renderPersonas();
       };
       card.addEventListener("click", pick);
@@ -2212,7 +2386,7 @@
       card.append(head, el("p", "profile-bio", E.fill(p.bio[state.lang], g, ug())), hear);
       list.appendChild(card);
     });
-    $("personaStart").textContent = fillT("startWith", { name: personaName(NB.personas[draft.picked], g) });
+    $("personaStart").textContent = fillT("startWith", { name: personaName(NB.personas[draft.picked], draft.personaGender) });
   }
 
   function choosePersona(id, auto) {
@@ -2438,6 +2612,13 @@
       closeMenu();
       $("personaBtn").click();
     });
+    $("exercisesBtn").addEventListener("click", openExercises);
+    $("openExercises").addEventListener("click", openExercises);
+    $("exClose").addEventListener("click", () => ($("exercises").hidden = true));
+    $("exercises").addEventListener("click", (e) => {
+      if (e.target === $("exercises")) $("exercises").hidden = true;
+    });
+    $("faqLink").href = state.lang === "hi" ? "/faq.html#hi" : "/faq.html";
     $("openSteps").addEventListener("click", () => {
       closeMenu();
       setTab("steps");
@@ -2451,6 +2632,7 @@
       draft.personaGender = state.profile.personaGender || "f";
       draft.suggested = state.profile.persona;
       draft.picked = state.profile.persona;
+      draft.listGender = draft.personaGender;
       draft.showAll = true;
       renderPersonas();
       showStep("persona");

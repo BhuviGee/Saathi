@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FBF8F4" />
   <title>Saathi | साथी</title>
+  <meta name="description" content="Saathi (साथी): a free, voice-first AI companion for everyday stress, in Hindi, English and Hinglish. It doesn't just agree. It thinks with you." />
+  <link rel="canonical" href="https://saathi-finale.onrender.com/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -152,6 +154,7 @@
         <button id="recCancel" class="link-btn rec-cancel" type="button" data-i18n="cancelRec" hidden></button>
       </div>
 
+      <div class="quick-bar"><button id="exercisesBtn" class="quick-pill" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg><span data-i18n="exercises"></span></button></div>
       <div id="composer" class="composer">
         <form id="typeForm" class="composer-field" autocomplete="off">
           <label for="input" class="sr-only" data-i18n="messageLabel"></label>
@@ -224,11 +227,22 @@
       <div class="set-block" id="speedBlock"><span data-i18n="voiceSpeed"></span><div id="speedSeg" class="seg4" role="radiogroup"></div></div>
       <div class="set-block"><span data-i18n="languageLabel"></span><div id="langSeg" class="seg4" role="radiogroup"></div></div>
       <div class="set-block"><span data-i18n="textSize"></span><div id="sizeSeg" class="seg4" role="radiogroup"></div><p class="size-preview" data-i18n="sizePreview"></p></div>
+      <button id="openExercises" class="set-row link-row" type="button"><span data-i18n="exercises"></span></button>
       <button id="openSteps" class="set-row link-row" type="button"><span data-i18n="stepsTitle"></span><b id="stepsBadge" class="badge" hidden></b></button>
       <button id="changeCompanion" class="set-row link-row" type="button"><span data-i18n="changeCompanion"></span></button>
       <button id="newChatBtn" class="set-row link-row" type="button"><span data-i18n="newChat"></span></button>
+      <a id="faqLink" class="set-row link-row" href="/faq.html"><span data-i18n="faqs"></span></a>
       <button id="deleteData" class="set-row danger-row" type="button" data-i18n="deleteData"></button>
       <p class="sheet-foot" data-i18n="banner"></p>
+    </div>
+  </div>
+
+  <div id="exercises" class="overlay sheet-overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <div class="sheet-head"><h2 id="exTitle" data-i18n="exercises"></h2><button id="exClose" class="icon-plain" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="ex-sub" data-i18n="exercisesSub"></p>
+      <div id="exerciseList" class="ex-list"></div>
     </div>
   </div>
 

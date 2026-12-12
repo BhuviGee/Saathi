@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://saathi-finale.onrender.com/sitemap.xml
