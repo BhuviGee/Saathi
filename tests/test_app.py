@@ -649,3 +649,13 @@ def test_exercises_always_reachable_and_faq_page_is_crawlable():
     assert data["@type"] == "FAQPage" and len(data["mainEntity"]) >= 20
     assert "14416" in faq
     assert (root / "robots.txt").exists() and (root / "sitemap.xml").exists()
+
+
+def test_answer_by_voice_presses_buttons_and_opens_exercises():
+    js = _app_js()
+    assert "function choiceFromSpeech" in js and "lastChoice = box;" in js
+    assert '"haan"' in js and '"thoda halka"' in js
+    assert "function exerciseFromSpeech" in js and "function startExercise" in js
+    hu = js[js.index("async function handleUser"):]
+    # crisis words always skip the voice shortcuts
+    assert "!E.crisisLevel(text)" in hu[:1500]
