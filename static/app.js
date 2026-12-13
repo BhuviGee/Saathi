@@ -76,14 +76,15 @@
       listening: "रिकॉर्ड हो रहा है",
       holdToTalk: "बोलने के लिए माइक दबाएँ",
       pauseRec: "रोकें",
+      sendRec: "भेजें",
       resumeRec: "फिर बोलें",
-      pausedRec: "रुका हुआ। फिर बोलें या भेजने के लिए माइक दबाएँ",
+      pausedRec: "रुका हुआ। फिर बोलें, या भेजें दबाएँ",
       swipeCancel: "← रद्द करने के लिए बाईं ओर खिसकाएँ",
       releaseCancel: "छोड़ दीजिए, रिकॉर्डिंग रद्द हो जाएगी",
       tenLeft: "10 सेकंड बाकी",
       cancelled: "रिकॉर्डिंग रद्द",
-      tapShort: "बोलने के लिए बटन दबाकर रखें",
-      tapToSend: "बोलिए, फिर भेजने के लिए माइक दबाएँ",
+      tapShort: "बहुत छोटा था। माइक दबाइए, बोलिए, फिर भेजने के लिए दोबारा दबाइए",
+      tapToSend: "बोलिए, फिर भेजें दबाएँ",
       micReady: "माइक तैयार है। अब माइक दबाएँ और बोलें।",
       cancelRec: "रद्द करें",
       whisper: "धीरे बोल सकते हैं, बस डिवाइस थोड़ा पास रखिए।",
@@ -259,14 +260,15 @@
       listening: "Listening",
       holdToTalk: "Tap the mic to talk",
       pauseRec: "Pause",
+      sendRec: "Send",
       resumeRec: "Resume",
-      pausedRec: "Paused. Resume, or tap the mic to send",
+      pausedRec: "Paused. Resume, or tap Send",
       swipeCancel: "← Swipe left to cancel",
       releaseCancel: "Release to cancel",
       tenLeft: "10 seconds left",
       cancelled: "Recording cancelled",
-      tapShort: "Hold the button to speak",
-      tapToSend: "Speak, then tap the mic to send",
+      tapShort: "Too short. Tap the mic, speak, then tap again to send",
+      tapToSend: "Speak, then tap Send",
       micReady: "Mic is ready. Now tap the mic and speak.",
       cancelRec: "Cancel",
       whisper: "Speak softly, just hold the device closer.",
@@ -1769,6 +1771,8 @@
     if (!b) return;
     b.textContent = paused ? t("resumeRec") : t("pauseRec");
     b.setAttribute("aria-pressed", paused ? "true" : "false");
+    const s = $("recSend");
+    if (s) s.textContent = t("sendRec");
   }
 
   function togglePause() {
@@ -2798,7 +2802,7 @@
       const v = T[state.lang][node.dataset.i18n];
       if (typeof v === "string") node.textContent = v;
     });
-    $("input").placeholder = state.lang === "hi" ? "लिखें या माइक दबाकर बोलें" : "Type, or tap the mic to talk";
+    $("input").placeholder = state.lang === "hi" ? "लिखें या माइक दबाइए और बोलें" : "Type, or tap the mic to talk";
     document.body.dataset.size = state.size;
     renderMenu();
     if (state.profile) renderHeader();
@@ -2845,6 +2849,7 @@
       startRecording(e);
     });
     $("recPause").addEventListener("click", togglePause);
+    $("recSend").addEventListener("click", () => finishRecording());
     $("recCancel").addEventListener("click", () => {
       rec.cancel = true;
       finishRecording();

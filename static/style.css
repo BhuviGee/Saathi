@@ -688,3 +688,5 @@ a.set-row.link-row { text-decoration: none; color: inherit; }
 .rec-pause[aria-pressed="true"] { background: #2B2058; }
 .record-bar.paused .rec-dot { animation: none; opacity: .35; }
 .record-bar.paused .level-bars { opacity: .35; }
+
+.rec-send { border: 0; border-radius: 999px; padding: 8px 24px; font: inherit; font-weight: 700; font-size: 15px; background: #1F8A5B; color: #fff; cursor: pointer; min-height: 40px; }
