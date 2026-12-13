@@ -303,8 +303,12 @@
   ],
   "lines": {
     "checkin": {
-      "hi": "नमस्ते, मैं {name} हूँ। आज आप कैसा महसूस कर {rahe} हैं? नीचे से चुनिए, या माइक दबाइए और बोलिए।",
-      "en": "Hi, I'm {name}. How are you feeling today? Choose below, or tap the mic and talk."
+      "hi": "नमस्ते, मैं {name} हूँ। आज आप कैसा महसूस कर {rahe} हैं? नीचे से चुनिए।",
+      "en": "Hi, I'm {name}. How are you feeling today? Pick how you feel below."
+    },
+    "voice_sample": {
+      "hi": "नमस्ते, मैं {name} हूँ। मुझे चुनने और बात शुरू करने के लिए क्लिक करें।",
+      "en": "Hi, I'm {name}. Click to choose me and start talking."
     },
     "returning": {
       "hi": "फिर से स्वागत है। पिछली बार हमने {summary} के बारे में बात की थी। आज कैसा है?",
