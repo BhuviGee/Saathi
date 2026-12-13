@@ -151,7 +151,10 @@
         <div id="levelBars" class="level-bars" aria-hidden="true"></div>
         <p id="recLive" class="rec-live"></p>
         <p id="recHint" class="rec-hint"></p>
-        <button id="recCancel" class="link-btn rec-cancel" type="button" data-i18n="cancelRec" hidden></button>
+        <div class="rec-actions">
+          <button id="recPause" class="rec-pause" type="button" aria-pressed="false">Pause</button>
+          <button id="recCancel" class="link-btn rec-cancel" type="button" data-i18n="cancelRec" hidden></button>
+        </div>
       </div>
 
       <div class="quick-bar"><button id="exercisesBtn" class="quick-pill" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg><span data-i18n="myExercises"></span></button></div>
@@ -162,7 +165,7 @@
           <button id="sendBtn" class="round-btn send" type="submit" aria-label="Send" hidden>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
           </button>
-          <button id="holdMic" class="round-btn hold-mic" type="button" aria-label="Hold to talk">
+          <button id="holdMic" class="round-btn hold-mic" type="button" aria-label="Tap to talk">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>
           </button>
         </form>

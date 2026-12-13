@@ -74,14 +74,17 @@
       hearVoice: "आवाज़ सुनें",
       choose: "चुनें",
       listening: "रिकॉर्ड हो रहा है",
-      holdToTalk: "दबाकर रखें और बोलें",
+      holdToTalk: "बोलने के लिए माइक दबाएँ",
+      pauseRec: "रोकें",
+      resumeRec: "फिर बोलें",
+      pausedRec: "रुका हुआ। फिर बोलें या भेजने के लिए माइक दबाएँ",
       swipeCancel: "← रद्द करने के लिए बाईं ओर खिसकाएँ",
       releaseCancel: "छोड़ दीजिए, रिकॉर्डिंग रद्द हो जाएगी",
       tenLeft: "10 सेकंड बाकी",
       cancelled: "रिकॉर्डिंग रद्द",
       tapShort: "बोलने के लिए बटन दबाकर रखें",
-      tapToSend: "बोलिए, फिर भेजने के लिए माइक दोबारा दबाएँ",
-      micReady: "माइक तैयार है। अब बटन दबाकर रखें और बोलें।",
+      tapToSend: "बोलिए, फिर भेजने के लिए माइक दबाएँ",
+      micReady: "माइक तैयार है। अब माइक दबाएँ और बोलें।",
       cancelRec: "रद्द करें",
       whisper: "धीरे बोल सकते हैं, बस डिवाइस थोड़ा पास रखिए।",
       noisy: "यहाँ शोर है। डिवाइस पास लाकर फिर से कोशिश करें।",
@@ -254,14 +257,17 @@
       hearVoice: "Hear voice",
       choose: "Choose",
       listening: "Listening",
-      holdToTalk: "Hold to talk",
+      holdToTalk: "Tap the mic to talk",
+      pauseRec: "Pause",
+      resumeRec: "Resume",
+      pausedRec: "Paused. Resume, or tap the mic to send",
       swipeCancel: "← Swipe left to cancel",
       releaseCancel: "Release to cancel",
       tenLeft: "10 seconds left",
       cancelled: "Recording cancelled",
       tapShort: "Hold the button to speak",
-      tapToSend: "Speak, then tap the mic again to send",
-      micReady: "Mic is ready. Now hold the button and speak.",
+      tapToSend: "Speak, then tap the mic to send",
+      micReady: "Mic is ready. Now tap the mic and speak.",
       cancelRec: "Cancel",
       whisper: "Speak softly, just hold the device closer.",
       noisy: "It's noisy. Bring the device closer and try again.",
@@ -1704,6 +1710,8 @@
     rec.tapMode = false;
     rec.startX = e && e.clientX ? e.clientX : 0;
     rec.startedAt = performance.now();
+    rec.pausedMs = 0;
+    rec.pausedAt = 0;
     rec.released = false;
     const recorder = new window.VoiceRecorder({
       lang: state.lang,
@@ -1732,11 +1740,14 @@
     $("recHint").textContent = t("swipeCancel");
     $("recHint").classList.remove("warn");
     $("recCancel").hidden = true;
+    $("recordBar").classList.remove("paused");
+    setPauseLabel(false);
     setMark($("headerMark"), "listening", persona().tint);
-    // A quick tap (or the phone interrupting the hold): keep listening, tap again to send.
-    if (rec.released) enterTapMode();
+    // Tap to talk: keep listening until the mic is tapped again (or Pause).
+    enterTapMode();
     rec.timer = setInterval(() => {
-      const sec = (performance.now() - rec.startedAt) / 1000;
+      if (rec.pausedAt) return;
+      const sec = activeSeconds();
       const s = Math.floor(sec);
       $("recTimer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} / 0:30`;
       if (sec >= MAX_SEC - 10 && !rec.cancel) {
@@ -1745,6 +1756,40 @@
       }
       if (sec >= MAX_SEC) finishRecording();
     }, 200);
+  }
+
+  // Seconds spent actually listening, not counting pauses.
+  function activeSeconds() {
+    const now = rec.pausedAt || performance.now();
+    return (now - rec.startedAt - (rec.pausedMs || 0)) / 1000;
+  }
+
+  function setPauseLabel(paused) {
+    const b = $("recPause");
+    if (!b) return;
+    b.textContent = paused ? t("resumeRec") : t("pauseRec");
+    b.setAttribute("aria-pressed", paused ? "true" : "false");
+  }
+
+  function togglePause() {
+    const recorder = rec.active;
+    if (!recorder || !recorder.ctx) return;
+    if (rec.pausedAt) {
+      rec.pausedMs = (rec.pausedMs || 0) + (performance.now() - rec.pausedAt);
+      rec.pausedAt = 0;
+      recorder.resume && recorder.resume();
+      $("recordBar").classList.remove("paused");
+      $("recHint").textContent = t("tapToSend");
+      setMark($("headerMark"), "listening", persona().tint);
+      setPauseLabel(false);
+    } else {
+      rec.pausedAt = performance.now();
+      recorder.pause && recorder.pause();
+      $("recordBar").classList.add("paused");
+      $("recHint").textContent = t("pausedRec");
+      setMark($("headerMark"), "idle", persona().tint);
+      setPauseLabel(true);
+    }
   }
 
   function enterTapMode() {
@@ -1785,11 +1830,16 @@
     rec.active = null;
     rec.tapMode = false;
     clearInterval(rec.timer);
+    if (rec.pausedAt) {
+      rec.pausedMs = (rec.pausedMs || 0) + (performance.now() - rec.pausedAt);
+      rec.pausedAt = 0;
+    }
+    $("recordBar").classList.remove("paused");
     $("holdMic").classList.remove("recording");
     $("recordBar").hidden = true;
     $("recordBar").classList.remove("cancelling");
     setMark($("headerMark"), "idle", persona().tint);
-    const duration = (performance.now() - rec.startedAt) / 1000;
+    const duration = activeSeconds();
     if (rec.cancel) {
       recorder.cancel();
       return toast(t("cancelled"));
@@ -2748,7 +2798,7 @@
       const v = T[state.lang][node.dataset.i18n];
       if (typeof v === "string") node.textContent = v;
     });
-    $("input").placeholder = state.lang === "hi" ? "लिखें या माइक दबाकर बोलें" : "Type, or hold the mic to talk";
+    $("input").placeholder = state.lang === "hi" ? "लिखें या माइक दबाकर बोलें" : "Type, or tap the mic to talk";
     document.body.dataset.size = state.size;
     renderMenu();
     if (state.profile) renderHeader();
@@ -2790,26 +2840,22 @@
       try {
         mic.setPointerCapture(e.pointerId);
       } catch (_) {}
-      // Second tap in tap mode sends the note.
-      if (rec.active && rec.tapMode) return finishRecording();
+      // Tap to talk: the first tap starts, the next tap sends.
+      if (rec.active) return finishRecording();
       startRecording(e);
     });
-    mic.addEventListener("pointermove", moveRecording);
-    mic.addEventListener("pointerup", releaseMic);
-    mic.addEventListener("pointercancel", releaseMic);
+    $("recPause").addEventListener("click", togglePause);
     $("recCancel").addEventListener("click", () => {
       rec.cancel = true;
       finishRecording();
     });
     mic.addEventListener("contextmenu", (e) => e.preventDefault());
     mic.addEventListener("keydown", (e) => {
-      if ((e.key === " " || e.key === "Enter") && !rec.active && !e.repeat) {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
         e.preventDefault();
-        startRecording();
+        if (rec.active) finishRecording();
+        else startRecording();
       }
-    });
-    mic.addEventListener("keyup", (e) => {
-      if (e.key === " " || e.key === "Enter") finishRecording();
     });
 
     $("input").addEventListener("input", syncComposer);

@@ -681,3 +681,10 @@ a.set-row.link-row { text-decoration: none; color: inherit; }
 /* Returning users: the end of last time, faded */
 .earlier-label { text-align: center; font-size: 0.8em; color: var(--muted, #6b6478); margin: 8px 0 4px; letter-spacing: 0.04em; }
 .row.earlier { opacity: 0.55; }
+
+/* Tap to talk: pause button in the record bar */
+.rec-actions { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 6px; }
+.rec-pause { border: 0; border-radius: 999px; padding: 8px 20px; font: inherit; font-weight: 700; font-size: 15px; background: var(--accent, #4A3FA8); color: #fff; cursor: pointer; min-height: 40px; }
+.rec-pause[aria-pressed="true"] { background: #2B2058; }
+.record-bar.paused .rec-dot { animation: none; opacity: .35; }
+.record-bar.paused .level-bars { opacity: .35; }

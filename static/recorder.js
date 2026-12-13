@@ -100,6 +100,7 @@
       this.source = this.ctx.createMediaStreamSource(this.stream);
       this.proc = this.ctx.createScriptProcessor(4096, 1, 1);
       this.proc.onaudioprocess = (e) => {
+        if (this.paused) return;
         const data = e.inputBuffer.getChannelData(0);
         this.chunks.push(new Float32Array(data));
         const db = rmsDb(data);
@@ -141,7 +142,30 @@
       }
     }
 
+    // Pause: stop keeping sound and words; resume starts them again.
+    pause() {
+      if (this.paused) return;
+      this.paused = true;
+      if (this.interim) this.finalText += this.interim + " ";
+      this.interim = "";
+      if (this.recognition) {
+        const r = this.recognition;
+        this.recognition = null;
+        r.onresult = null;
+        try {
+          r.abort();
+        } catch (_) {}
+      }
+    }
+
+    resume() {
+      if (!this.paused) return;
+      this.paused = false;
+      this.startRecognition();
+    }
+
     async stop() {
+      this.paused = false;
       // Give speech recognition a moment to deliver its final words.
       if (this.recognition) {
         await new Promise((resolve) => {
