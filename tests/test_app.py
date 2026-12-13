@@ -611,6 +611,8 @@ def test_tap_to_talk_with_pause():
     assert "pause() {" in rec_js and "resume() {" in rec_js and "if (this.paused) return;" in rec_js
     html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
     assert 'id="recPause"' in html
+    assert 'id="recSend"' in html
+    assert '$("recSend").addEventListener("click", () => finishRecording())' in js
 
 
 # ---------- Tester feedback fixes (11 Dec) ----------
