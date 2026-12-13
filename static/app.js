@@ -115,6 +115,9 @@
       exercises: "अभ्यास",
       exercisesSub: "जब मन करे, कोई भी अभ्यास चुनिए। हर एक बस कुछ मिनट का है।",
       faqs: "आम सवाल",
+      allExercises: "सभी अभ्यास",
+      myExercises: "मेरे अभ्यास",
+      newChatStarted: "नई बातचीत शुरू हुई",
       thinkThrough: "किसी फ़ैसले पर सोचना है?",
       thinkNow: "हाँ, सोचकर देखें",
       stillThinking: "बस एक पल, {name} आपकी बात ध्यान से समझ {raha} है",
@@ -292,6 +295,9 @@
       exercises: "Exercises",
       exercisesSub: "Pick any exercise, any time. Each takes just a few minutes.",
       faqs: "FAQs",
+      allExercises: "All exercises",
+      myExercises: "My exercises",
+      newChatStarted: "New conversation started",
       thinkThrough: "Facing a decision? Think it through",
       thinkNow: "Yes, let's think it through",
       stillThinking: "Just a moment, {name} is taking your words in",
@@ -1083,6 +1089,7 @@
   }
 
   function resumeLastChat(prev) {
+    stopSpeaking();
     conv = newConv();
     conv.topic = prev.topic || conv.topic;
     conv.feeling = prev.feeling || null;
@@ -1104,6 +1111,7 @@
   }
 
   function freshStart() {
+    stopSpeaking();
     conv = newConv();
     msgs().textContent = "";
     renderHeader();
@@ -1187,6 +1195,7 @@
     conv.pending = null;
     conv.dropReply = false;
     let next = null;
+    const myConv = conv;
     const typing = typingRow();
     try {
       let res;
@@ -1206,6 +1215,13 @@
         res = await getTurn("reflect", text);
       }
       typing.remove();
+      // A new conversation was started while this reply was on its way: drop it,
+      // and answer anything they've already said in the new one.
+      if (conv !== myConv) {
+        next = conv && conv.pending;
+        if (conv) conv.pending = null;
+        return;
+      }
       if (conv.dropReply) {
         conv.dropReply = false;
         return;
@@ -2812,7 +2828,11 @@
     });
     $("newChatBtn").addEventListener("click", () => {
       closeMenu();
-      if (state.profile) startSession();
+      if (!state.profile) return;
+      $("runner").hidden = true;
+      $("exercises").hidden = true;
+      startSession();
+      toast(t("newChatStarted"));
     });
     $("changeCompanion").addEventListener("click", () => {
       closeMenu();
