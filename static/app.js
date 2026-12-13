@@ -2657,7 +2657,7 @@
       const hear = button(t("hearVoice"), "chip small hear-btn", (e) => {
         if (e) e.stopPropagation();
         stopSpeaking();
-        speak(E.line("checkin", state.lang, g, ug(), { name: personaName(p, g) }), g);
+        speak(E.line("voice_sample", state.lang, g, ug(), { name: personaName(p, g) }), g);
       });
       card.append(head, el("p", "profile-bio", E.fill(p.bio[state.lang], g, ug())), hear);
       list.appendChild(card);
