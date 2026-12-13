@@ -675,6 +675,7 @@
   const scrollDown = () => (msgs().scrollTop = msgs().scrollHeight);
 
   function botRow(text, opts = {}) {
+    lastChoice = null;
     const row = el("div", "row bot");
     const m = el("div", "mark-slot");
     m.dataset.tint = persona().tint;
@@ -698,25 +699,130 @@
     return row;
   }
 
+  // ---------- Answer by voice: say the answer instead of tapping it ----------
+  // The buttons stay; this only adds a spoken way to press them.
+  let lastChoice = null;
+  const VOICE_WORDS = {
+    yes: ["haan", "haa", "han", "haan ji", "ha ji", "ji haan", "ji", "yes", "yeah", "yep", "yup", "sahi", "sahi hai", "bilkul", "theek", "theek hai", "thik hai", "right", "correct", "exactly", "हाँ", "हां", "जी", "जी हाँ", "सही", "बिल्कुल", "ठीक है"],
+    notQuite: ["nahi", "nahin", "nai", "na", "no", "nope", "not quite", "not really", "not right", "not exactly", "galat", "theek nahi", "thik nahi", "sahi nahi", "poora nahi", "pura nahi", "ji nahi", "नहीं", "पूरा नहीं", "ग़लत", "गलत", "सही नहीं", "ठीक नहीं"],
+    keepTalking: ["keep talking", "baat karte", "baat karni", "aur baat", "talk", "बात करते", "बात करनी", "और बात"],
+    anotherExercise: ["another exercise", "aur exercise", "doosra exercise", "dusra exercise", "ek aur", "और अभ्यास", "दूसरा अभ्यास"],
+  };
+  const MOOD_WORDS = {
+    moods3_1: ["very heavy", "bahut bhari", "bahut bura", "terrible", "awful", "very bad", "बहुत भारी", "बहुत बुरा"],
+    moods3_2: ["not good", "not great", "theek nahi", "thik nahi", "pareshan", "pareshaan", "udaas", "sad", "upset", "low", "ठीक नहीं", "परेशान", "उदास"],
+    moods3_4: ["okay", "ok", "i'm okay", "im okay", "fine", "good", "theek hoon", "thik hoon", "theek hu", "thik hu", "accha", "achha", "ठीक हूँ", "ठीक हूं", "अच्छा"],
+    moodsEnd_1: ["still heavy", "ab bhi bhari", "abhi bhi bhari", "same", "waisa hi", "vaisa hi", "अब भी भारी", "वैसा ही"],
+    moodsEnd_3: ["a bit lighter", "bit lighter", "little better", "bit better", "thoda halka", "thoda better", "थोड़ा हल्का", "थोड़ा बेहतर"],
+    moodsEnd_5: ["much better", "kaafi better", "kafi better", "bahut better", "bahut accha", "काफ़ी बेहतर", "काफी बेहतर", "बहुत बेहतर"],
+  };
+  const normSpeech = (s) => String(s || "").toLowerCase().replace(/[.,!?\u0964"'\u2019\u201c\u201d():;]/g, " ").replace(/\s+/g, " ").trim();
+  function wordsForLabel(label) {
+    const out = [label];
+    Object.keys(VOICE_WORDS).forEach((k) => {
+      if (T.hi[k] === label || T.en[k] === label) out.push(...VOICE_WORDS[k]);
+    });
+    ["moods3", "moodsEnd"].forEach((kind) => {
+      [T.hi[kind], T.en[kind]].forEach((list) =>
+        (list || []).forEach(([level, l]) => {
+          if (l === label) out.push(...(MOOD_WORDS[`${kind}_${level}`] || []));
+        })
+      );
+    });
+    return out.map(normSpeech).filter(Boolean);
+  }
+  function saidWord(text, w) {
+    if (/[a-z0-9]/.test(w)) {
+      const esc = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(^| )${esc}( |$)`).test(text);
+    }
+    return text.includes(w);
+  }
+  // Which button a short spoken or typed answer means, if any. Longest match wins;
+  // a tie between two buttons means we're not sure, so it is treated as a normal message.
+  function choiceFromSpeech(text) {
+    if (!lastChoice || !lastChoice.isConnected) return null;
+    const n = normSpeech(text);
+    if (!n || n.split(" ").length > 6) return null;
+    let best = null, bestLen = 0, tie = false;
+    lastChoice.querySelectorAll("button").forEach((btn) => {
+      if (btn.disabled) return;
+      wordsForLabel(btn.dataset.label || btn.textContent).forEach((w) => {
+        if (!saidWord(n, w)) return;
+        if (w.length > bestLen) {
+          best = btn;
+          bestLen = w.length;
+          tie = false;
+        } else if (w.length === bestLen && best !== btn) tie = true;
+      });
+    });
+    return tie ? null : best;
+  }
+
+  // "saans wala exercise karao", "start breathing": open that exercise by voice.
+  const EXERCISE_WORDS = {
+    breathing: ["breathing", "breathe", "saans", "sans", "साँस", "सांस"],
+    bhramari: ["bhramari", "humming", "भ्रामरी"],
+    senses_54321: ["5 4 3 2 1", "54321", "senses", "इंद्रिय"],
+    grounding: ["grounding", "anchor", "zameen", "ज़मीन", "जमीन"],
+    unhooking: ["unhook", "unhooking"],
+    thought_clouds: ["cloud", "clouds", "badal", "बादल"],
+    worry_time: ["worry time", "chinta", "चिंता"],
+    making_room: ["making room"],
+    self_compassion: ["kind to yourself", "self compassion"],
+    muscle_relax: ["muscle", "relax", "relaxation"],
+    wind_down: ["sleep", "neend", "नींद"],
+    journaling: ["writing", "journal", "likhna", "लिखना"],
+    unsent_letter: ["letter", "chitthi", "चिट्ठी"],
+    gratitude: ["gratitude", "good things", "अच्छी बातें"],
+    values: ["what matters", "values"],
+    problem_steps: ["small steps", "chhote kadam", "छोटे कदम"],
+    boundary_sentence: ["boundary"],
+    reach_out: ["reach out", "reaching out"],
+    pleasant_activity: ["pleasant"],
+    control_sort: ["in my hands", "haath mein", "हाथ में"],
+    think_through: ["think it through", "faisla", "faisle", "decision", "फ़ैसला", "फैसला"],
+  };
+  const EXERCISE_ASK = /(exercise|abhyas|abhyaas|अभ्यास|karao|karwao|kara do|chalao|start|shuru|करवाओ|कराओ|शुरू)/;
+  const EXERCISE_ANY = /(exercise|abhyas|abhyaas|अभ्यास)/;
+  function exerciseFromSpeech(text) {
+    const n = normSpeech(text);
+    if (!n || n.split(" ").length > 8 || !EXERCISE_ASK.test(n)) return null;
+    let best = null, bestLen = 0;
+    Object.keys(EXERCISE_WORDS).forEach((id) => {
+      if (!NB.tools[id]) return;
+      EXERCISE_WORDS[id].forEach((w) => {
+        if (saidWord(n, normSpeech(w)) && w.length > bestLen) {
+          best = id;
+          bestLen = w.length;
+        }
+      });
+    });
+    if (best) return best;
+    return EXERCISE_ANY.test(n) ? "*" : null; // "koi exercise karao": show them all
+  }
+
   function actionsBox(buttons) {
     const box = el("div", "actions");
     buttons.forEach(([label, fn, cls]) => {
-      box.appendChild(
-        button(label, cls || "chip", (ev) => {
+      const b = button(label, cls || "chip", (ev) => {
           box.querySelectorAll("button").forEach((b) => (b.disabled = true));
           stopSpeaking();
           // Show which one was picked: it fills with colour, the others fade.
           if (ev && ev.currentTarget) ev.currentTarget.classList.add("chosen");
           fn();
-        })
-      );
+        });
+      b.dataset.label = label;
+      box.appendChild(b);
     });
     return box;
   }
 
   function actionsRow(buttons) {
     const row = el("div", "row-actions");
-    row.appendChild(actionsBox(buttons));
+    const box = actionsBox(buttons);
+    lastChoice = box; // the question these buttons answer can now be answered by voice too
+    row.appendChild(box);
     msgs().appendChild(row);
     scrollDown();
     return row;
@@ -947,6 +1053,23 @@
     if (!text) return;
     // They've said something new: stop reading out the old reply.
     stopSpeaking();
+    // A short spoken answer to the buttons on screen ("haan", "thoda halka") presses that button.
+    // Crisis words always skip this and go to the safety check below.
+    if (!state.busy && !E.crisisLevel(text)) {
+      const chosen = choiceFromSpeech(text);
+      if (chosen) {
+        if (opts.row) opts.row.querySelector(".bubble").textContent = text;
+        else userRow(text);
+        chosen.click();
+        return;
+      }
+      const ex = conv && conv.stage !== "done" ? exerciseFromSpeech(text) : null;
+      if (ex) {
+        if (opts.row) opts.row.querySelector(".bubble").textContent = text;
+        else userRow(text);
+        return ex === "*" ? openExercises() : startExercise(ex);
+      }
+    }
     if (state.busy && conv) {
       // A reply is still on its way: show their words now, answer them next,
       // and show the outdated reply without reading it aloud.
@@ -1337,6 +1460,17 @@
   }
 
   // ---------- Exercises, any time ----------
+  function startExercise(id) {
+    if (!conv) startSession();
+    if (id === "think_through") return runDecision();
+    const tool = E.tool(id, state.lang, pg(), ug());
+    if (!tool) return;
+    runTool(tool, (chosen) => {
+      if (chosen) conv.chosenStep = chosen;
+      afterTool(id);
+    });
+  }
+
   function openExercises() {
     closeMenu();
     const list = $("exerciseList");
@@ -1346,12 +1480,7 @@
       if (!tool) return;
       const card = button("", "ex-card", () => {
         $("exercises").hidden = true;
-        if (!conv) startSession();
-        if (id === "think_through") return runDecision();
-        runTool(tool, (chosen) => {
-          if (chosen) conv.chosenStep = chosen;
-          afterTool(id);
-        });
+        startExercise(id);
       });
       card.append(el("span", "ex-title", tool.title), el("span", "ex-meta", t("minutes", tool.minutes)), el("span", "ex-why", tool.why));
       list.appendChild(card);
