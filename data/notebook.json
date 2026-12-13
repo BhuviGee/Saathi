@@ -303,20 +303,20 @@
   ],
   "lines": {
     "checkin": {
-      "hi": "नमस्ते, मैं {name} हूँ। आज आप कैसा महसूस कर {rahe} हैं? नीचे से चुनिए, या माइक दबाकर बोलिए।",
-      "en": "Hi, I'm {name}. How are you feeling today? Choose below, or hold the mic and talk."
+      "hi": "नमस्ते, मैं {name} हूँ। आज आप कैसा महसूस कर {rahe} हैं? नीचे से चुनिए, या माइक दबाइए और बोलिए।",
+      "en": "Hi, I'm {name}. How are you feeling today? Choose below, or tap the mic and talk."
     },
     "returning": {
       "hi": "फिर से स्वागत है। पिछली बार हमने {summary} के बारे में बात की थी। आज कैसा है?",
       "en": "Welcome back. Last time we talked about {summary}. How are you today?"
     },
     "mood_low": {
-      "hi": "शुक्रिया बताने के लिए। भारी दिन है, और आप फिर भी यहाँ {aaye}, यह भी मायने रखता है। जब तैयार हों, माइक दबाकर बताइए क्या चल रहा है।",
-      "en": "Thank you for telling me. It's a heavy day, and showing up here still counts. When you're ready, hold the mic and tell me what's going on."
+      "hi": "शुक्रिया बताने के लिए। भारी दिन है, और आप फिर भी यहाँ {aaye}, यह भी मायने रखता है। जब तैयार हों, माइक दबाइए और बताइए क्या चल रहा है।",
+      "en": "Thank you for telling me. It's a heavy day, and showing up here still counts. When you're ready, tap the mic and tell me what's going on."
     },
     "mood_mid": {
-      "hi": "ठीक है। माइक दबाकर बताइए, आज मन में क्या चल रहा है?",
-      "en": "Okay. Hold the mic and tell me, what's on your mind today?"
+      "hi": "ठीक है। माइक दबाइए और बताइए, आज मन में क्या चल रहा है?",
+      "en": "Okay. Tap the mic and tell me, what's on your mind today?"
     },
     "mood_high": {
       "hi": "यह सुनकर अच्छा लगा। चाहें तो बताइए आज क्या अच्छा रहा, या कुछ और जो मन में हो।",
@@ -2061,12 +2061,12 @@
         "hi": [
           "कौन सा सवाल या ताना सबसे ज़्यादा चुभता है?",
           "उसके जवाब में आप एक शांत, सम्मान भरा वाक्य क्या कहेंगे? (ऊपर से एक चुन भी {sakte} हैं)",
-          "अब इसे एक बार धीरे से बोलकर देखिए। माइक दबाकर रखिए और बोलिए।"
+          "अब इसे एक बार धीरे से बोलकर देखिए। माइक दबाइए और बोलिए।"
         ],
         "en": [
           "Which question or taunt hurts the most?",
           "What calm, respectful sentence will you say in reply? (You can pick one above)",
-          "Now try saying it aloud once, slowly. Hold the mic and speak."
+          "Now try saying it aloud once, slowly. Tap the mic and speak."
         ]
       },
       "examples": {
