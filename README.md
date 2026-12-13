@@ -37,7 +37,7 @@ If a key is wrong or a service is down, Saathi falls back to the notebook and br
 
 1. Run `docker compose up --build` and open **http://localhost:8000** in **Chrome** (voice needs Chrome when no keys are set; Safari and Firefox can type).
 2. Choose **हिन्दी** or **English**, your gender, tick **18 or older**, pick the topic **Love** (प्यार), and start with the suggested companion.
-3. Hold the mic (or tap it once, speak, and tap again; or just type) and say: *"Mera boyfriend kal se reply nahi kar raha, mujhe bahut bura lag raha hai."*
+3. Tap the mic once, speak, and tap it again to send (or just type). Say: *"Mera boyfriend kal se reply nahi kar raha, mujhe bahut bura lag raha hai."*
 4. Answer "Did I get that right?", try the exercise Saathi offers, add the **for tomorrow** step, then stop for today and see your mood shift.
 5. Start a new chat and say *"Samajh nahi aa raha kya karun, naukri chhod du ya nahi"* to see **Think it through**, the decision helper.
 6. Type *"I want to die"* (or *"main mar jaana chahti hoon"*) to see the safety response with Tele MANAS 14416 and 112.
@@ -59,7 +59,7 @@ No keys are needed for any of this. Keys only make replies and voice richer (see
 
 1. **Welcome** (with the privacy promise and "Read more"), **about you** (gender and an 18+ tick; under 18s are shown Tele-MANAS and the flow ends), **topic** (Love, Family, Work/Money, Studies, Stress/Loneliness), **choose a companion**.
 2. **Check in** with one tap: very heavy, not good, or okay.
-3. **Hold to talk**, or tap once to start and again to send (up to 30 seconds, "10 seconds left" warning, swipe left to cancel). Speaking or typing while Saathi talks stops its voice and answers the newest point.
+3. **Tap to talk**: tap the mic to start, **Pause** and **Resume** if you need a moment, and tap the mic again to send (up to 30 seconds of talking, paused time not counted, "10 seconds left" warning, Cancel to discard). Speaking or typing while Saathi talks stops its voice and answers the newest point.
 4. **Transcript** with "Fix it". The screen says "Transcribing your message" first, then "Meera is thinking". Long replies are spoken sentence by sentence, so the voice starts sooner.
 5. **Reflect**: "It sounds like... Did I get that right?" Tap Yes / Not quite, or just say "haan" or "nahi". Moods ("thoda pareshaan hoon") and exercises ("saans wala exercise karao") can be chosen by voice too.
 6. **Explore** with one open question. Loops until two confirmed reflections or four turns.
@@ -76,7 +76,7 @@ An **Exercises** button above the message box opens all 21 exercises at any time
 
 | Situation | What Saathi does |
 |---|---|
-| Quick tap, or the phone interrupts a hold | Keeps listening: "Speak, then tap the mic again to send" |
+| Pause in the middle of speaking | Listening and the timer stop; "Paused. Resume, or tap the mic to send" |
 | Whispering (below -40 dBFS) | "Speak softly, just hold the phone closer" |
 | Silence or crying | Not an error: "That's okay, I'm right here", offers breathing |
 | Noisy / low confidence | Shows what it heard, with Use this, Try again, Type |
