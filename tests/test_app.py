@@ -598,11 +598,19 @@ def test_five_topics_backed_by_survey():
         assert t["feeling"] is None or t["feeling"] in nb["feelings"]
 
 
-def test_quick_tap_or_interrupted_hold_keeps_listening():
+def test_tap_to_talk_with_pause():
     js = _app_js()
-    assert 'mic.addEventListener("pointercancel", releaseMic)' in js
-    assert "if (held < 1.5 && !rec.cancel) return enterTapMode();" in js
-    assert 'toast(t("micReady"))' in js
+    # One tap starts, the next tap sends; no holding.
+    assert "if (rec.active) return finishRecording();" in js
+    assert 'mic.addEventListener("pointerup", releaseMic)' not in js
+    assert "enterTapMode();" in js
+    # Pause and resume, and paused time doesn't count towards the 30 seconds.
+    assert '$("recPause").addEventListener("click", togglePause)' in js
+    assert "function activeSeconds" in js and "if (rec.pausedAt) return;" in js
+    rec_js = (ROOT / "static" / "recorder.js").read_text(encoding="utf-8")
+    assert "pause() {" in rec_js and "resume() {" in rec_js and "if (this.paused) return;" in rec_js
+    html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
+    assert 'id="recPause"' in html
 
 
 # ---------- Tester feedback fixes (11 Dec) ----------
