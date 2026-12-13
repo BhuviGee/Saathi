@@ -659,3 +659,11 @@ def test_answer_by_voice_presses_buttons_and_opens_exercises():
     hu = js[js.index("async function handleUser"):]
     # crisis words always skip the voice shortcuts
     assert "!E.crisisLevel(text)" in hu[:1500]
+
+
+def test_returning_user_can_continue_or_start_afresh():
+    js = _app_js()
+    assert "function saveLastChat" in js and '"saathi.lastChat"' in js
+    assert "function resumeLastChat" in js and "function freshStart" in js
+    assert "startSession({ ask: true })" in js
+    assert 'resumeAsk: "Welcome back. Shall we continue from our last conversation, or start afresh?"' in js
