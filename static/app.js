@@ -99,6 +99,11 @@
       otherLang: "क्या हम हिंदी या हिंग्लिश में बात करें?",
       thinking: "{name} सोच {raha} है",
       transcribing: "आपकी बात लिखी जा रही है",
+      resumeAsk: "फिर से स्वागत है। क्या हम पिछली बातचीत से आगे बढ़ें, या नए सिरे से शुरू करें?",
+      resumeYes: "पिछली बात से आगे",
+      resumeNo: "नए सिरे से",
+      resumeHello: "ठीक है, वहीं से आगे बढ़ते हैं। तब से अब तक कैसा रहा?",
+      earlier: "पिछली बार",
       stillTranscribing: "बस एक पल, आपकी बात लिखी जा रही है",
       remindTomorrow: "कल याद दिलाएँ",
       notNow: "अभी नहीं",
@@ -271,6 +276,11 @@
       otherLang: "Shall we continue in Hindi or Hinglish?",
       thinking: "{name} is thinking",
       transcribing: "Transcribing your message",
+      resumeAsk: "Welcome back. Shall we continue from our last conversation, or start afresh?",
+      resumeYes: "Continue from last time",
+      resumeNo: "Start afresh",
+      resumeHello: "Okay, let's pick up where we left off. How have things been since then?",
+      earlier: "Last time",
       stillTranscribing: "Almost there, still transcribing",
       remindTomorrow: "Remind me tomorrow",
       notNow: "Not now",
@@ -685,7 +695,10 @@
     row.appendChild(bubble);
     msgs().appendChild(row);
     if (!opts.silent) speak(text);
-    if (conv) conv.history.push({ role: "assistant", text });
+    if (conv) {
+      conv.history.push({ role: "assistant", text });
+      saveLastChat();
+    }
     scrollDown();
     return row;
   }
@@ -706,6 +719,8 @@
     yes: ["haan", "haa", "han", "haan ji", "ha ji", "ji haan", "ji", "yes", "yeah", "yep", "yup", "sahi", "sahi hai", "bilkul", "theek", "theek hai", "thik hai", "right", "correct", "exactly", "हाँ", "हां", "जी", "जी हाँ", "सही", "बिल्कुल", "ठीक है"],
     notQuite: ["nahi", "nahin", "nai", "na", "no", "nope", "not quite", "not really", "not right", "not exactly", "galat", "theek nahi", "thik nahi", "sahi nahi", "poora nahi", "pura nahi", "ji nahi", "नहीं", "पूरा नहीं", "ग़लत", "गलत", "सही नहीं", "ठीक नहीं"],
     keepTalking: ["keep talking", "baat karte", "baat karni", "aur baat", "talk", "बात करते", "बात करनी", "और बात"],
+    resumeYes: ["continue", "continue karo", "aage", "aage badho", "pichli", "pichhli", "wahi se", "wahin se", "last time", "previous", "आगे", "पिछली", "वहीं से"],
+    resumeNo: ["afresh", "fresh", "start afresh", "start fresh", "new", "naya", "nayi", "naye sire", "shuru se", "नए सिरे", "नई", "शुरू से"],
     anotherExercise: ["another exercise", "aur exercise", "doosra exercise", "dusra exercise", "ek aur", "और अभ्यास", "दूसरा अभ्यास"],
   };
   const MOOD_WORDS = {
@@ -1027,7 +1042,68 @@
     };
   }
 
-  function startSession() {
+  // The last chat is kept on this phone (only if the user chose to save their information),
+  // so a returning user can pick up where they left off instead of explaining it all again.
+  function saveLastChat() {
+    if (!conv || conv.history.length < 2) return;
+    store.set("saathi.lastChat", {
+      date: new Date().toISOString(),
+      topic: conv.topic,
+      feeling: conv.feeling,
+      history: conv.history.slice(-12),
+    });
+  }
+
+  function lastChat() {
+    const c = store.get("saathi.lastChat", null);
+    if (!c || !Array.isArray(c.history) || c.history.length < 2) return null;
+    // Older than 30 days: start afresh.
+    if (Date.now() - Date.parse(c.date) > 30 * 24 * 3600 * 1000) return null;
+    return c;
+  }
+
+  function startSession(opts = {}) {
+    // Opening the app with a saved chat: ask before carrying on from it.
+    const prev = opts.ask ? lastChat() : null;
+    if (prev) {
+      conv = newConv();
+      msgs().textContent = "";
+      renderHeader();
+      conv.stage = "resume";
+      const hello = state.profile.name ? (state.lang === "hi" ? `${state.profile.name} जी, ` : `${state.profile.name}, `) : "";
+      const ask = t("resumeAsk");
+      botRow(hello && state.lang === "en" ? hello + ask.charAt(0).toLowerCase() + ask.slice(1) : hello + ask);
+      actionsRow([
+        [t("resumeYes"), () => resumeLastChat(prev), "chip"],
+        [t("resumeNo"), () => freshStart(), "chip ghost"],
+      ]);
+      return;
+    }
+    freshStart();
+  }
+
+  function resumeLastChat(prev) {
+    conv = newConv();
+    conv.topic = prev.topic || conv.topic;
+    conv.feeling = prev.feeling || null;
+    msgs().textContent = "";
+    renderHeader();
+    // Show the end of last time, faded, so they can see where they left off.
+    const tail = prev.history.slice(-4);
+    if (tail.length) msgs().appendChild(el("p", "earlier-label", t("earlier")));
+    tail.forEach((h) => {
+      const row = el("div", `row ${h.role === "user" ? "user" : "bot"} earlier`);
+      row.appendChild(el("div", "bubble", h.text));
+      msgs().appendChild(row);
+    });
+    conv.history = prev.history.slice(-12);
+    conv.allUser = prev.history.filter((h) => h.role === "user").map((h) => h.text);
+    conv.confirmed = 1; // they've been heard before: go straight to exploring
+    botRow(t("resumeHello"));
+    conv.stage = "message";
+  }
+
+  function freshStart() {
     conv = newConv();
     msgs().textContent = "";
     renderHeader();
@@ -1086,6 +1162,7 @@
     }
     if (state.busy) return;
     if (!conv || conv.stage === "done") startSession();
+    if (conv.stage === "resume") conv.stage = "message";
 
     if (opts.row) {
       opts.row.querySelector(".bubble").textContent = text;
@@ -2798,7 +2875,7 @@
   checkHealth().then(() => {
     const force = location.hash === "#welcome" || new URLSearchParams(location.search).has("welcome");
     if (!state.profile || force) startOnboarding();
-    else startSession();
+    else startSession({ ask: true });
   });
   setInterval(checkReminders, 5000);
   // For automated tests and demos: open any exercise directly.

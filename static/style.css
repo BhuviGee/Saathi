@@ -677,3 +677,7 @@ body[data-tab="steps"] .quick-bar { display: none; }
 .ex-meta { color: var(--accent, #6E4FC9); font-size: 0.85em; font-weight: 600; white-space: nowrap; }
 .ex-why { grid-column: 1 / -1; color: var(--muted, #6b6478); font-size: 0.88em; line-height: 1.35; }
 a.set-row.link-row { text-decoration: none; color: inherit; }
+
+/* Returning users: the end of last time, faded */
+.earlier-label { text-align: center; font-size: 0.8em; color: var(--muted, #6b6478); margin: 8px 0 4px; letter-spacing: 0.04em; }
+.row.earlier { opacity: 0.55; }
