@@ -143,7 +143,7 @@
       start: "शुरू करें",
       skip: "छोड़ें",
       skipBoth: "अभी नहीं",
-      minutes: (m) => `${m} मिनट`,
+      minutes: (m) => (m < 1 ? `${Math.round(m * 60)} सेकंड` : `${m} मिनट`),
       next: "आगे",
       pause: "रुकें",
       resume: "जारी रखें",
@@ -152,8 +152,9 @@
       letFloat: "बादल को जाने दें",
       shrinkPlaceholder: "चिंता, कुछ शब्दों में",
       shrinkIt: "छोटा करें",
-      shrinkSteps: ["धीरे से साँस अंदर लीजिए…", "साँस छोड़िए, और इसे छोटा होते देखिए।", "फिर से। अंदर… और बाहर। और छोटा।", "अब यह बहुत छोटा है। आप इससे कहीं बड़े हैं।"],
-      shrinkAfter: "यह अब भी है, पर पूरी स्क्रीन पर नहीं छाई। एक और लिखिए, या हो गया दबाइए।",
+      shrinkSteps: ["धीरे से साँस अंदर लीजिए…", "साँस छोड़िए, और इसे छोटा होते देखिए।", "अंदर… और बाहर। यह छोटी हो रही है।", "फिर से। अंदर… और बाहर। और छोटी।", "इसके चारों ओर की खाली जगह देखिए।", "अब यह बहुत छोटी है। आप इससे कहीं बड़े हैं।"],
+      shrinkAnother: "एक और चिंता छोटी करें",
+      shrinkAfter: "यह अब भी है, पर पूरी स्क्रीन पर नहीं छाई।",
       shrunk: (n) => `${n} चिंता छोटी की`,
       playSound: "आवाज़ चलाएँ",
       noSound: "इस ब्राउज़र में आवाज़ नहीं चल पाई।",
@@ -334,7 +335,7 @@
       start: "Start",
       skip: "Skip",
       skipBoth: "Not now",
-      minutes: (m) => `${m} min`,
+      minutes: (m) => (m < 1 ? `${Math.round(m * 60)} sec` : `${m} min`),
       next: "Next",
       pause: "Pause",
       resume: "Resume",
@@ -343,8 +344,9 @@
       letFloat: "Let it float",
       shrinkPlaceholder: "The worry, in a few words",
       shrinkIt: "Shrink it",
-      shrinkSteps: ["Breathe in slowly…", "Breathe out, and watch it get smaller.", "Again. In… and out. Smaller still.", "It's tiny now. You're much bigger than it."],
-      shrinkAfter: "It's still there, but it doesn't fill the screen any more. Add another, or tap Done.",
+      shrinkSteps: ["Breathe in slowly…", "Breathe out, and watch it get smaller.", "In… and out. It's shrinking.", "Again. In… and out. Smaller still.", "Notice the space around it.", "It's tiny now. You're much bigger than it."],
+      shrinkAnother: "Shrink another worry",
+      shrinkAfter: "It's still there, but it doesn't fill the screen any more.",
       shrunk: (n) => `${n} ${n === 1 ? "worry" : "worries"} shrunk`,
       playSound: "Play the sound",
       noSound: "Sound couldn't play in this browser.",
@@ -2141,7 +2143,7 @@
     prefetchVoice([...(tool.steps || []), ...((tool.plan || []).map((p) => p[0]))]);
     // A gentle progress line across the top, paced to the exercise's minutes.
     const began = Date.now();
-    const total = Math.max(1, tool.minutes || 3) * 60000;
+    const total = Math.max(0.5, tool.minutes || 3) * 60000;
     $("runnerBar").style.width = "4%";
     clearInterval(runTool.bar);
     runTool.bar = setInterval(() => ($("runnerBar").style.width = `${Math.min(95, 4 + ((Date.now() - began) / total) * 91)}%`), 1000);
@@ -2374,36 +2376,59 @@
       const go = el("button", "chip", t("shrinkIt"));
       go.type = "submit";
       const countP = el("p", "muted");
+      const timer = el("p", "shrink-timer");
+      const again = button(t("shrinkAnother"), "chip", () => {
+        again.hidden = true;
+        stage.textContent = "";
+        hint.textContent = "";
+        timer.textContent = "";
+        row.hidden = false;
+        input.focus();
+      });
+      again.hidden = true;
       let n = 0;
       let busy = false;
+      const ROUND = 30; // seconds for one worry to shrink away
       const submit = () => {
         const text = input.value.trim();
         if (!text || busy) return;
         busy = true;
         input.value = "";
+        row.hidden = true;
+        again.hidden = true;
         stage.textContent = "";
         const word = el("div", "shrink-word", text);
         stage.appendChild(word);
         const prompts = t("shrinkSteps");
-        let i = 0;
+        const every = ROUND / prompts.length;
+        let left = ROUND;
+        timer.textContent = `0:${String(left).padStart(2, "0")}`;
         hint.textContent = prompts[0];
         speak(prompts[0]);
         requestAnimationFrame(() => requestAnimationFrame(() => word.classList.add("shrinking")));
+        clearInterval(runTool.bar);
         clearInterval(runnerTimer);
+        $("runnerBar").style.width = "0%";
         runnerTimer = setInterval(() => {
-          i += 1;
-          if (i < prompts.length) {
+          left -= 1;
+          timer.textContent = `0:${String(Math.max(0, left)).padStart(2, "0")}`;
+          $("runnerBar").style.width = `${((ROUND - left) / ROUND) * 100}%`;
+          const i = Math.floor((ROUND - left) / every);
+          if (left > 0 && (ROUND - left) % every === 0 && prompts[i]) {
             hint.textContent = prompts[i];
             speak(prompts[i]);
-            return;
           }
+          if (left > 0) return;
           clearInterval(runnerTimer);
           busy = false;
+          stage.textContent = "";
+          timer.textContent = "";
           n += 1;
           countP.textContent = t("shrunk", n);
           hint.textContent = t("shrinkAfter");
           speak(t("shrinkAfter"));
-        }, 4000);
+          again.hidden = false;
+        }, 1000);
       };
       const mic = dictateButton((text) => {
         input.value = text;
@@ -2414,7 +2439,7 @@
         e.preventDefault();
         submit();
       });
-      body.append(ol, stage, hint, row, countP);
+      body.append(ol, stage, timer, hint, row, again, countP);
       next.textContent = t("done");
       next.onclick = () => finish(true);
       return;
