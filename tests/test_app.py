@@ -700,3 +700,19 @@ def test_start_afresh_does_not_bring_up_last_chat():
     assert 'if (opts.fresh) {' in js and 'E.line("fresh_start"' in js
     nb = notebook.load()
     assert "{summary}" not in nb["lines"]["fresh_start"]["en"] and "{summary}" not in nb["lines"]["fresh_start"]["hi"]
+
+
+def test_after_exercise_asks_one_question():
+    js = _app_js()
+    # "Well done" and the question go out as one message, not two.
+    assert 'botRow(`${E.line("tool_done", state.lang, pg(), ug())} ${ask}`, { mark: "calm" });' in js
+    nb = notebook.load()
+    assert "?" not in nb["lines"]["tool_done"]["en"] and "Pause" not in nb["lines"]["tool_done"]["en"]
+
+
+def test_keep_talking_stays_for_eight_rounds():
+    js = _app_js()
+    assert "const KEEP_TALKING_ROUNDS = 8;" in js
+    assert "if (conv.sinceOffer >= KEEP_TALKING_ROUNDS) return offer();" in js
+    # Every "Keep talking" button switches this on.
+    assert js.count("keepTalkingMode();") >= 3
