@@ -691,3 +691,12 @@ def test_music_sound_and_shrink_exercises():
     assert "calm.breathStart()" in js and "calm.stop();" in js
     for tid in ("music_breath", "calm_sound", "shrink_worry"):
         assert tid + ":" in js  # can be asked for by voice
+
+
+def test_start_afresh_does_not_bring_up_last_chat():
+    js = _app_js()
+    assert '[t("resumeNo"), () => freshStart({ fresh: true }), "chip ghost"]' in js
+    assert "startSession({ fresh: true });" in js
+    assert 'if (opts.fresh) {' in js and 'E.line("fresh_start"' in js
+    nb = notebook.load()
+    assert "{summary}" not in nb["lines"]["fresh_start"]["en"] and "{summary}" not in nb["lines"]["fresh_start"]["hi"]
