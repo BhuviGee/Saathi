@@ -2338,7 +2338,7 @@
     },
     "shrink_worry": {
       "kind": "shrink",
-      "minutes": 3,
+      "minutes": 0.5,
       "title": {
         "hi": "चिंता को छोटा करें",
         "en": "Shrink the worry"
