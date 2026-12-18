@@ -239,6 +239,8 @@ def test_tool_kinds_have_their_data():
             assert len(t["counts"]) == len(t["steps"]["hi"]), tid
         if k == "choose":
             assert len(t["options"]["hi"]) == len(t["options"]["en"]) >= 4, tid
+        if k == "tone":
+            assert t["sounds"] and all(s["hz"] > 0 and s["label"]["hi"] and s["label"]["en"] for s in t["sounds"]), tid
     assert len(nb["tools"]) >= 19
 
 
@@ -677,3 +679,15 @@ def test_returning_user_can_continue_or_start_afresh():
     assert "function resumeLastChat" in js and "function freshStart" in js
     assert "startSession({ ask: true })" in js
     assert 'resumeAsk: "Welcome back. Shall we continue from our last conversation, or start afresh?"' in js
+
+
+def test_music_sound_and_shrink_exercises():
+    nb = notebook.load()
+    assert nb["tools"]["music_breath"]["music"] is True and nb["tools"]["music_breath"]["kind"] == "breathing"
+    assert nb["tools"]["calm_sound"]["kind"] == "tone"
+    assert nb["tools"]["shrink_worry"]["kind"] == "shrink"
+    js = _app_js()
+    assert 'tool.kind === "tone"' in js and 'tool.kind === "shrink"' in js
+    assert "calm.breathStart()" in js and "calm.stop();" in js
+    for tid in ("music_breath", "calm_sound", "shrink_worry"):
+        assert tid + ":" in js  # can be asked for by voice
