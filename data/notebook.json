@@ -343,8 +343,8 @@
       "en": "Here's one thing to try right now, and one to carry into tomorrow."
     },
     "tool_done": {
-      "hi": "बहुत अच्छा किया। एक पल रुककर महसूस कीजिए, अभी कैसा लग रहा है।",
-      "en": "Well done. Pause for a moment and notice how you feel now."
+      "hi": "बहुत अच्छा किया।",
+      "en": "Well done."
     },
     "close": {
       "hi": "आज आपने {summary} के बारे में बात की। अब आप कैसा महसूस कर {rahe} हैं?",
