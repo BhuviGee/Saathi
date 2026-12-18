@@ -2248,6 +2248,117 @@
           "If a close friend brought you this same dilemma, what would you tell them?"
         ]
       }
+    },
+    "music_breath": {
+      "kind": "breathing",
+      "music": true,
+      "minutes": 2,
+      "title": {
+        "hi": "संगीत के साथ साँस",
+        "en": "Breathing with music"
+      },
+      "why": {
+        "hi": "एक धीमा सुर साँस के साथ ऊपर और नीचे जाता है। उसके पीछे चलने से साँस अपने आप धीमी और बराबर हो जाती है।",
+        "en": "A soft tone rises and falls with your breath. Following the sound makes slow, even breathing easier."
+      },
+      "steps": {
+        "hi": [
+          "आराम से बैठिए और आवाज़ थोड़ी बढ़ा लीजिए।",
+          "सुर ऊपर जाए तो साँस अंदर, सुर नीचे आए तो साँस बाहर।",
+          "ऐसा 10 बार करेंगे।"
+        ],
+        "en": [
+          "Sit comfortably and turn your volume up a little.",
+          "Breathe in as the tone rises, and out as it falls.",
+          "We'll do this 10 times."
+        ]
+      },
+      "plan": [
+        [
+          "साँस अंदर",
+          "Breathe in",
+          5,
+          "in"
+        ],
+        [
+          "धीरे बाहर",
+          "Breathe out slowly",
+          5,
+          "out"
+        ]
+      ],
+      "cycles": 10
+    },
+    "calm_sound": {
+      "kind": "tone",
+      "minutes": 5,
+      "title": {
+        "hi": "शांत ध्वनि",
+        "en": "Calming sound"
+      },
+      "why": {
+        "hi": "एक नरम, एक जैसी आवाज़ बेचैन मन को टिकने के लिए एक सरल चीज़ देती है। आँखें बंद कीजिए और बस सुनिए।",
+        "en": "A soft, steady sound gives a busy mind one simple thing to rest on. Close your eyes and just listen."
+      },
+      "steps": {
+        "hi": [
+          "हो सके तो ईयरफ़ोन लगाइए।",
+          "एक आवाज़ चुनिए और आँखें बंद कीजिए।",
+          "मन भटके तो धीरे से वापस आवाज़ पर आइए।"
+        ],
+        "en": [
+          "Put on earphones if you can.",
+          "Pick a sound and close your eyes.",
+          "When your mind wanders, gently come back to the sound."
+        ]
+      },
+      "sounds": [
+        {
+          "hz": 110,
+          "label": {
+            "hi": "गहरा सुर",
+            "en": "Deep hum"
+          }
+        },
+        {
+          "hz": 432,
+          "label": {
+            "hi": "432 Hz",
+            "en": "432 Hz"
+          }
+        },
+        {
+          "hz": 528,
+          "label": {
+            "hi": "528 Hz",
+            "en": "528 Hz"
+          }
+        }
+      ]
+    },
+    "shrink_worry": {
+      "kind": "shrink",
+      "minutes": 3,
+      "title": {
+        "hi": "चिंता को छोटा करें",
+        "en": "Shrink the worry"
+      },
+      "why": {
+        "hi": "चिंता को छोटा होते देखने से उसे थोड़ी दूरी से देख पाते हैं। वह अब भी है, पर पूरी स्क्रीन पर नहीं छाई। आप उससे बड़े हैं।",
+        "en": "Watching a worry shrink helps you see it from a distance. It's still there, but it no longer fills the whole screen. You are bigger than it."
+      },
+      "steps": {
+        "hi": [
+          "अपनी चिंता कुछ शब्दों में बोलिए या लिखिए।",
+          "\"छोटा करें\" दबाइए, और साँस छोड़ते हुए उसे छोटा होते देखिए।",
+          "किसी और चिंता के लिए फिर से कीजिए।"
+        ],
+        "en": [
+          "Say or type the worry, in a few words.",
+          "Tap \"Shrink it\", and breathe out slowly as it gets smaller.",
+          "Do it again for any other worry."
+        ]
+      }
     }
   },
   "crisis": {
