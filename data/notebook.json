@@ -389,6 +389,10 @@
     "offer_decide": {
       "hi": "लगता है इसमें एक फ़ैसला भी छुपा है। क्या हम उसे साथ मिलकर सोचें? फ़ैसला आपका ही रहेगा।",
       "en": "It sounds like there's a decision in this too. Shall we think it through together? The decision stays yours."
+    },
+    "fresh_start": {
+      "hi": "नमस्ते, मैं {name} हूँ। चलिए नई शुरुआत करते हैं। आज आप कैसा महसूस कर रहे हैं? नीचे से चुनिए।",
+      "en": "Hi, I'm {name}. Let's start fresh. How are you feeling today? Pick how you feel below."
     }
   },
   "general": {
@@ -2291,7 +2295,7 @@
     },
     "calm_sound": {
       "kind": "tone",
-      "minutes": 5,
+      "minutes": 0.75,
       "title": {
         "hi": "शांत ध्वनि",
         "en": "Calming sound"
