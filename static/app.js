@@ -1294,10 +1294,22 @@
       conv.afterTool = false;
       return afterToolOffer();
     }
-    // Offer an exercise after 2 confirmed reflections or 3 messages (2 more after "keep talking").
-    const limit = conv.offers === 0 ? 3 : 2;
-    if (conv.confirmed >= 2 || conv.sinceOffer >= limit) return offer();
+    // They chose "Keep talking": stay in the conversation for at least 8 more messages
+    // before suggesting an exercise again.
+    if (conv.keepTalking) {
+      if (conv.sinceOffer >= KEEP_TALKING_ROUNDS) return offer();
+      return explore();
+    }
+    // First time: offer an exercise after 2 confirmed reflections or 3 messages.
+    if (conv.confirmed >= 2 || conv.sinceOffer >= 3) return offer();
     explore();
+  }
+
+  const KEEP_TALKING_ROUNDS = 8;
+  function keepTalkingMode() {
+    conv.keepTalking = true;
+    conv.confirmed = 0;
+    conv.sinceOffer = 0;
   }
 
   function onNotQuite() {
@@ -1336,8 +1348,7 @@
         [
           t("keepTalking"),
           () => {
-            conv.confirmed = 0;
-            conv.sinceOffer = 0;
+            keepTalkingMode();
             explore();
           },
           "chip ghost",
@@ -1347,30 +1358,31 @@
     }
     if (conv.scene && conv.offers === 1) botRow(E.sceneLine(conv.scene, "offer", conv.lastUser, state.lang, pg(), ug()).text);
     else botRow(E.line(last && conv.offers > 1 ? "offer_again" : "offer", state.lang, pg(), ug()));
-    const buttons = [[t("tryExercise"), showTools, "chip"]];
-    if (last) buttons.push([t("stopToday"), closeSession, "chip ghost"]);
-    else
-      buttons.push([
+    const buttons = [
+      [t("tryExercise"), showTools, "chip"],
+      [
         t("keepTalking"),
         () => {
-          conv.confirmed = 0;
-          conv.sinceOffer = 0;
+          keepTalkingMode();
           explore();
         },
         "chip ghost",
-      ]);
+      ],
+    ];
+    if (last) buttons.push([t("stopToday"), closeSession, "chip ghost"]);
     actionsRow(buttons);
   }
 
   // After an exercise: a calm moment, then ask what they noticed and let them keep talking.
   function afterTool(toolId) {
     conv.toolsDone.push(toolId);
-    botRow(E.line("tool_done", state.lang, pg(), ug()), { mark: "calm" });
     setMark($("headerMark"), "calm", persona().tint);
     setTimeout(() => setMark($("headerMark"), "idle", persona().tint), 5000);
+    // One message, one question: "Well done. What did you notice…?"
     // The scene's line talks about "both columns": only right after the two-column exercise.
     const sceneLine = conv.scene && toolId === "control_sort";
-    botRow(sceneLine ? E.sceneLine(conv.scene, "after_tool", "", state.lang, pg(), ug()).text : E.line("after_tool", state.lang, pg(), ug()));
+    const ask = sceneLine ? E.sceneLine(conv.scene, "after_tool", "", state.lang, pg(), ug()).text : E.line("after_tool", state.lang, pg(), ug());
+    botRow(`${E.line("tool_done", state.lang, pg(), ug())} ${ask}`, { mark: "calm" });
     conv.afterTool = true;
     conv.confirmed = 0;
     conv.sinceOffer = 0;
@@ -1385,8 +1397,7 @@
         t("keepTalking"),
         () => {
           conv.afterTool = false;
-          conv.confirmed = 0;
-          conv.sinceOffer = 0;
+          keepTalkingMode();
           explore();
         },
         "chip",
