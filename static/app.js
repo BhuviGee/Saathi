@@ -1108,11 +1108,11 @@
       botRow(hello && state.lang === "en" ? hello + ask.charAt(0).toLowerCase() + ask.slice(1) : hello + ask);
       actionsRow([
         [t("resumeYes"), () => resumeLastChat(prev), "chip"],
-        [t("resumeNo"), () => freshStart(), "chip ghost"],
+        [t("resumeNo"), () => freshStart({ fresh: true }), "chip ghost"],
       ]);
       return;
     }
-    freshStart();
+    freshStart(opts);
   }
 
   function resumeLastChat(prev) {
@@ -1137,7 +1137,8 @@
     conv.stage = "message";
   }
 
-  function freshStart() {
+  // fresh: they chose to start afresh, so don't bring up the last conversation.
+  function freshStart(opts = {}) {
     stopSpeaking();
     conv = newConv();
     msgs().textContent = "";
@@ -1146,7 +1147,9 @@
     const last = state.sessions[state.sessions.length - 1];
     const name = personaName(p);
     let opener = E.line("checkin", state.lang, pg(), ug(), { name });
-    if (last && last.summary) {
+    if (opts.fresh) {
+      opener = E.line("fresh_start", state.lang, pg(), ug(), { name });
+    } else if (last && last.summary) {
       const hello = state.profile.name ? (state.lang === "hi" ? `${state.profile.name} जी, ` : `${state.profile.name}, `) : "";
       opener = hello + E.line("returning", state.lang, pg(), ug(), { summary: last.summary });
     }
@@ -2054,7 +2057,7 @@
         master.gain.value = 0;
         const soft = ctx.createBiquadFilter();
         soft.type = "lowpass";
-        soft.frequency.value = 1400;
+        soft.frequency.value = 2000;
         master.connect(soft);
         soft.connect(ctx.destination);
       }
@@ -2089,15 +2092,18 @@
     function drone(hz) {
       if (!ensure()) return false;
       stop(0.05);
+      // Phone speakers can't play very low notes, so the deep hum also carries its upper harmonics.
       if (hz > 300) {
-        osc(hz, 0.35);
-        osc(hz / 2, 0.5);
+        osc(hz, 0.5);
+        osc(hz / 2, 0.35);
       } else {
-        osc(hz, 0.6);
-        osc(hz * 1.5, 0.2);
-        osc(hz * 2, 0.12);
+        osc(hz, 0.4);
+        osc(hz * 2, 0.4);
+        osc(hz * 3, 0.2);
+        osc(hz * 4, 0.12);
       }
-      ramp(0.14, 3);
+      // A steady, comfortable level: a 2-second fade in, then no dips.
+      ramp(0.32, 2);
       return true;
     }
     function breathStart() {
@@ -2116,7 +2122,7 @@
         o.frequency.setValueAtTime(o.frequency.value, now);
         if (base) o.frequency.linearRampToValueAtTime(base * (i === 0 ? 1 : 1.5), now + secs);
       });
-      ramp(phase === "out" ? 0.04 : 0.16, secs);
+      ramp(phase === "out" ? 0.16 : 0.3, secs);
     }
     return { drone, stop, breathStart, breathPhase };
   })();
@@ -2342,7 +2348,7 @@
       pick.append(...btns);
       const orb = el("div", "tone-orb");
       const clock = el("p", "breath-phase");
-      let left = Math.max(1, tool.minutes || 5) * 60;
+      let left = Math.round(Math.max(0.25, tool.minutes || 0.75) * 60);
       const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
       clock.textContent = fmt(left);
       body.append(ol, pick, orb, clock);
@@ -2357,6 +2363,7 @@
         runnerTimer = setInterval(() => {
           left -= 1;
           clock.textContent = fmt(Math.max(0, left));
+          if (left === 3) calm.stop(3); // a gentle fade at the very end
           if (left <= 0) finish(true);
         }, 1000);
       };
@@ -3109,7 +3116,7 @@
       if (!state.profile) return;
       $("runner").hidden = true;
       $("exercises").hidden = true;
-      startSession();
+      startSession({ fresh: true });
       toast(t("newChatStarted"));
     });
     $("changeCompanion").addEventListener("click", () => {
