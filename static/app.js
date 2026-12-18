@@ -137,7 +137,7 @@
       add: "जोड़ें",
       changeCompanion: "साथी बदलें",
       yourCompanion: "आपका साथी",
-      holdToDictate: "दबाकर बोलें",
+      holdToDictate: "बोलने के लिए दबाएँ",
       saidIt: "शाबाश! आपने अपनी बात कह दी:",
       sayAgain: "फिर से बोलें",
       start: "शुरू करें",
@@ -150,6 +150,13 @@
       tapEach: "हर चीज़ नोटिस करते हुए एक गोला दबाइए",
       cloudPlaceholder: "एक ख़याल, एक दो शब्दों में",
       letFloat: "बादल को जाने दें",
+      shrinkPlaceholder: "चिंता, कुछ शब्दों में",
+      shrinkIt: "छोटा करें",
+      shrinkSteps: ["धीरे से साँस अंदर लीजिए…", "साँस छोड़िए, और इसे छोटा होते देखिए।", "फिर से। अंदर… और बाहर। और छोटा।", "अब यह बहुत छोटा है। आप इससे कहीं बड़े हैं।"],
+      shrinkAfter: "यह अब भी है, पर पूरी स्क्रीन पर नहीं छाई। एक और लिखिए, या हो गया दबाइए।",
+      shrunk: (n) => `${n} चिंता छोटी की`,
+      playSound: "आवाज़ चलाएँ",
+      noSound: "इस ब्राउज़र में आवाज़ नहीं चल पाई।",
       cloudsLet: (n) => `${n} ख़याल जाने दिए`,
       tapExample: "शुरू करने के लिए दबाइए:",
       done: "हो गया",
@@ -321,7 +328,7 @@
       add: "Add",
       changeCompanion: "Change companion",
       yourCompanion: "Your companion",
-      holdToDictate: "Hold to speak",
+      holdToDictate: "Tap to speak",
       saidIt: "Well done! You said it:",
       sayAgain: "Say it again",
       start: "Start",
@@ -334,6 +341,13 @@
       tapEach: "Tap a circle as you notice each one",
       cloudPlaceholder: "A thought, in a word or two",
       letFloat: "Let it float",
+      shrinkPlaceholder: "The worry, in a few words",
+      shrinkIt: "Shrink it",
+      shrinkSteps: ["Breathe in slowly…", "Breathe out, and watch it get smaller.", "Again. In… and out. Smaller still.", "It's tiny now. You're much bigger than it."],
+      shrinkAfter: "It's still there, but it doesn't fill the screen any more. Add another, or tap Done.",
+      shrunk: (n) => `${n} ${n === 1 ? "worry" : "worries"} shrunk`,
+      playSound: "Play the sound",
+      noSound: "Sound couldn't play in this browser.",
       cloudsLet: (n) => `${n} thoughts let go`,
       tapExample: "Tap to start with:",
       done: "Done",
@@ -796,6 +810,9 @@
     grounding: ["grounding", "anchor", "zameen", "ज़मीन", "जमीन"],
     unhooking: ["unhook", "unhooking"],
     thought_clouds: ["cloud", "clouds", "badal", "बादल"],
+    music_breath: ["music", "breathwork", "breathing with music", "sangeet", "संगीत", "gaana"],
+    calm_sound: ["sound", "frequency", "calming sound", "dhun", "धुन", "awaaz", "आवाज़"],
+    shrink_worry: ["shrink", "chhota karo", "छोटा करो", "shrink the worry"],
     worry_time: ["worry time", "chinta", "चिंता"],
     making_room: ["making room"],
     self_compassion: ["kind to yourself", "self compassion"],
@@ -2015,12 +2032,92 @@
       if (!text) return toast(fillT("notHeard"));
       onText(text);
     };
-    b.addEventListener("pointerdown", start);
-    b.addEventListener("pointerup", stop);
-    b.addEventListener("pointercancel", stop);
+    // Tap to start, tap again to stop (no holding).
+    b.addEventListener("pointerdown", (e) => (recorder ? stop() : start(e)));
     b.addEventListener("contextmenu", (e) => e.preventDefault());
     return b;
   }
+
+  // Calming sounds, made in the browser (no audio files): a soft drone, and a tone that rises and falls with the breath.
+  const calm = (() => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let master = null;
+    let nodes = [];
+    function ensure() {
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0;
+        const soft = ctx.createBiquadFilter();
+        soft.type = "lowpass";
+        soft.frequency.value = 1400;
+        master.connect(soft);
+        soft.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    function ramp(to, secs) {
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(master.gain.value, now);
+      master.gain.linearRampToValueAtTime(to, now + secs);
+    }
+    function stop(fade = 0.8) {
+      if (!ctx) return;
+      ramp(0, fade);
+      const old = nodes;
+      nodes = [];
+      setTimeout(() => old.forEach((o) => { try { o.stop(); } catch (_) {} }), fade * 1000 + 120);
+    }
+    function osc(hz, level) {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = hz;
+      const g = ctx.createGain();
+      g.gain.value = level;
+      o.connect(g);
+      g.connect(master);
+      o.start();
+      nodes.push(o);
+      return o;
+    }
+    function drone(hz) {
+      if (!ensure()) return false;
+      stop(0.05);
+      if (hz > 300) {
+        osc(hz, 0.35);
+        osc(hz / 2, 0.5);
+      } else {
+        osc(hz, 0.6);
+        osc(hz * 1.5, 0.2);
+        osc(hz * 2, 0.12);
+      }
+      ramp(0.14, 3);
+      return true;
+    }
+    function breathStart() {
+      if (!ensure()) return false;
+      stop(0.05);
+      osc(196, 0.55);
+      osc(294, 0.2);
+      return true;
+    }
+    function breathPhase(phase, secs) {
+      if (!ctx || !nodes.length) return;
+      const now = ctx.currentTime;
+      const base = phase === "in" ? 262 : phase === "out" ? 196 : null;
+      nodes.forEach((o, i) => {
+        o.frequency.cancelScheduledValues(now);
+        o.frequency.setValueAtTime(o.frequency.value, now);
+        if (base) o.frequency.linearRampToValueAtTime(base * (i === 0 ? 1 : 1.5), now + secs);
+      });
+      ramp(phase === "out" ? 0.04 : 0.16, secs);
+    }
+    return { drone, stop, breathStart, breathPhase };
+  })();
 
   let runnerTimer = null;
   function ring(progress, label) {
@@ -2056,6 +2153,7 @@
       $("runnerBar").style.width = "100%";
       clearInterval(runnerTimer);
       stopSpeaking();
+      calm.stop();
       box.hidden = true;
       next.disabled = false;
       if (completed && onDone) onDone(data);
@@ -2087,8 +2185,14 @@
           circle.className = `breath-circle ${plan[step][2]}`;
           circle.style.transitionDuration = `${plan[step][1]}s`;
         };
+        // With music, the tone guides the breath; the voice only speaks in the first round.
+        const music = tool.music && calm.breathStart();
+        const cue = () => {
+          if (music) calm.breathPhase(plan[step][2], plan[step][1]);
+          if (!music || cycle === 1) speak(plan[step][0]);
+        };
         show();
-        speak(plan[0][0]);
+        cue();
         runnerTimer = setInterval(() => {
           left -= 1;
           if (left <= 0) {
@@ -2099,7 +2203,7 @@
               if (cycle > tool.cycles) return finish(true);
             }
             left = plan[step][1];
-            speak(plan[step][0]);
+            cue();
           }
           show();
         }, 1000);
@@ -2213,6 +2317,104 @@
         input.focus();
       });
       body.append(ol, sky, row, countP);
+      next.textContent = t("done");
+      next.onclick = () => finish(true);
+      return;
+    }
+
+    // ---- Calming sound: a soft drone with a timer ----
+    if (tool.kind === "tone") {
+      const ol = el("ol", "step-list small");
+      tool.steps.forEach((st) => ol.appendChild(el("li", null, st)));
+      const sounds = tool.sounds || [{ hz: 110, label: "Hum" }];
+      let chosen = 0;
+      let playing = false;
+      const pick = el("div", "chips sound-pick");
+      const btns = sounds.map((s, i) =>
+        button(s.label, `chip${i === 0 ? " selected" : ""}`, () => {
+          chosen = i;
+          btns.forEach((b, j) => b.classList.toggle("selected", j === i));
+          if (playing) calm.drone(sounds[i].hz);
+        })
+      );
+      pick.append(...btns);
+      const orb = el("div", "tone-orb");
+      const clock = el("p", "breath-phase");
+      let left = Math.max(1, tool.minutes || 5) * 60;
+      const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      clock.textContent = fmt(left);
+      body.append(ol, pick, orb, clock);
+      next.textContent = t("playSound");
+      next.onclick = () => {
+        if (playing) return finish(true);
+        stopSpeaking();
+        if (!calm.drone(sounds[chosen].hz)) return toast(t("noSound"));
+        playing = true;
+        orb.classList.add("playing");
+        next.textContent = t("done");
+        runnerTimer = setInterval(() => {
+          left -= 1;
+          clock.textContent = fmt(Math.max(0, left));
+          if (left <= 0) finish(true);
+        }, 1000);
+      };
+      return;
+    }
+
+    // ---- Shrink the worry: say or type it, then watch it get smaller with each breath ----
+    if (tool.kind === "shrink") {
+      const ol = el("ol", "step-list small");
+      tool.steps.forEach((st) => ol.appendChild(el("li", null, st)));
+      const stage = el("div", "shrink-stage");
+      const hint = el("p", "breath-phase");
+      const row = el("form", "cloud-form");
+      const input = el("input", "text-field");
+      input.placeholder = t("shrinkPlaceholder");
+      input.maxLength = 80;
+      const go = el("button", "chip", t("shrinkIt"));
+      go.type = "submit";
+      const countP = el("p", "muted");
+      let n = 0;
+      let busy = false;
+      const submit = () => {
+        const text = input.value.trim();
+        if (!text || busy) return;
+        busy = true;
+        input.value = "";
+        stage.textContent = "";
+        const word = el("div", "shrink-word", text);
+        stage.appendChild(word);
+        const prompts = t("shrinkSteps");
+        let i = 0;
+        hint.textContent = prompts[0];
+        speak(prompts[0]);
+        requestAnimationFrame(() => requestAnimationFrame(() => word.classList.add("shrinking")));
+        clearInterval(runnerTimer);
+        runnerTimer = setInterval(() => {
+          i += 1;
+          if (i < prompts.length) {
+            hint.textContent = prompts[i];
+            speak(prompts[i]);
+            return;
+          }
+          clearInterval(runnerTimer);
+          busy = false;
+          n += 1;
+          countP.textContent = t("shrunk", n);
+          hint.textContent = t("shrinkAfter");
+          speak(t("shrinkAfter"));
+        }, 4000);
+      };
+      const mic = dictateButton((text) => {
+        input.value = text;
+        submit();
+      });
+      row.append(input, mic, go);
+      row.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submit();
+      });
+      body.append(ol, stage, hint, row, countP);
       next.textContent = t("done");
       next.onclick = () => finish(true);
       return;

@@ -68,6 +68,8 @@
     if (t.options) out.options = t.options[lang].map(f);
     if (t.items) out.items = t.items[lang].map(f);
     if (t.labels) out.labels = t.labels[lang];
+    if (t.music) out.music = true;
+    if (t.sounds) out.sounds = t.sounds.map((s) => ({ hz: s.hz, label: s.label[lang] }));
     return out;
   }
 
