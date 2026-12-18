@@ -70,7 +70,7 @@ No keys are needed for any of this. Keys only make replies and voice richer (see
 
 The header always has an **Urgent help** button (Tele-MANAS 14416, 112), and the safety line appears on the welcome screen and in the menu.
 
-An **Exercises** button above the message box opens all 21 exercises at any time. The ⋮ menu also has **Change companion** (all four: Meera, Ritu, Manav, Rohan) and **FAQs**, a public page in Hindi and English ([/faq.html](https://saathi-finale.onrender.com/faq.html)) with FAQ structured data, so search engines and AI assistants can read it.
+An **Exercises** button above the message box opens all 24 exercises at any time, including **Breathing with music** (a tone that rises and falls with your breath), a **Calming sound** to listen to, and **Shrink the worry** (say a worry and watch it get smaller as you breathe). The ⋮ menu also has **Change companion** (all four: Meera, Ritu, Manav, Rohan) and **FAQs**, a public page in Hindi and English ([/faq.html](https://saathi-finale.onrender.com/faq.html)) with FAQ structured data, so search engines and AI assistants can read it.
 
 ## When things go wrong
 
